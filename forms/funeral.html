@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="icons/gukhwa-apple-180.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="app-version" content="2026.11.29-2">
+<meta name="app-version" content="2026.11.30-1">
 <!-- 첫 화면 가림 (2026.11.14, 사용자: 「새로고침하면 예전 UI · UX 가 0.1초 정도 나오면서 지금 화면이 보임 → 확실하게 수정」)
      원인: 화면을 다 읽기 전(큰 스크립트를 읽는 동안)에 브라우저가 반쯤 읽은 화면을 먼저 그림 → 아직 새 디자인 · 첫 화면이 안 들어간 모습이 잠깐 보임.
      고침: ① 모든 화면 꾸밈(<style>)을 <head> 로 올림 (build.py hoist) ② 이 조각을 <head> 맨 앞에 넣어 화면을 잠깐 투명하게 →
@@ -3965,6 +3965,7 @@ const noPlus=v=>String(v??'').replace(/\s*\+\s*/g,' ').trim();
 if(!db.vVeh){ db.lists.vehTypes=[...new Set((db.lists.vehTypes||[]).map(noPlus))]; db.cases.forEach(c=>{ if(c.f&&/\+/.test(c.f.vehType||'')) c.f.vehType=noPlus(c.f.vehType); }); db.vVeh=true; }
 if(db.lists && db.lists.tributes && !db.v9){ if(!db.lists.tributes.includes('영호 5만원')){ const i=db.lists.tributes.indexOf('영호 3만원'); db.lists.tributes.splice(i<0?db.lists.tributes.length:i+1,0,'영호 5만원'); } db.v9=true; }
 if(!db.vCremGimhae){ const L=db.lists.crems; if(Array.isArray(L)&&!L.some(v=>/^김해추모/.test(coKey(v)))) L.push('김해추모'); db.vCremGimhae=true; }   /* 화장장 고르기에 김해추모 (2026.10.28) */
+if(!db.vMarkJacha){ const L=db.lists.burialMarks; if(Array.isArray(L)&&!L.includes('자차')) L.push('자차'); db.vMarkJacha=true; }   /* 장법 목록에 자차 (2026.11.30) */
 if(!db.vCremGimhae2){ const L=db.lists.crems; if(Array.isArray(L)) db.lists.crems=[...new Set(L.map(v=>coKey(v)==='김해추모의공원'?'김해추모':v))]; db.vCremGimhae2=true; }   /* 어제 넣은 「김해추모의공원」 버튼 → 「김해추모」 */
 const LIST_LABEL={crems:'화장장 (화장장명 고르기)',cremFull:'화장장 정식 이름 (짧은 이름 = 정식 이름)',burialMarks:'장법 (밴드 장지 괄호)',causes:'사망 사유',helpers:'도우미',mournBrands:'상복 업체',vehCos:'장의차 업체',vehTypes:'차종',productShorts:'상품 약칭',flowers:'입관꽃장식 (업체 금액)',flowerPays:'입관꽃장식 결제',tributes:'헌화 (업체 금액)',tributePays:'헌화 결제',baskets:'꽃바구니 (업체 금액)',basketPays:'꽃바구니 결제',urnTypes:'유골함 종류',cardCos:'카드사 (카드결제 양식)'};
 function addVendorsV8(){
@@ -4100,7 +4101,7 @@ function cremRegion(v){
 }
 /* 장법 표시 (2026.11.24 사용자: 「밴드는 우리가 보기 쉽게 부산추모(봉안) · 부산추모(벽담) · 산청선영(평장) · 해양장(산골) · 만어추모(수목) · 안동선영(산골,자차) — 자차 = 화장 뒤 유가족이 자차로 이동 · 밴드 양식에만 · 장법 체크도」)
    f.burialMark = '산골,자차' (목록 순서). 밴드 {장지}에만 마지막 장지 뒤 괄호로 붙음(이미 괄호가 있으면 합침). 회사 보고 {장지} · {1차장지} · {2차장지}는 장법 괄호를 뺌(noMarks) */
-const markList=()=>Array.isArray(db.lists&&db.lists.burialMarks)?db.lists.burialMarks:DEFAULT_LISTS.burialMarks;
+const markList=()=>{ const L=Array.isArray(db.lists&&db.lists.burialMarks)?db.lists.burialMarks:DEFAULT_LISTS.burialMarks; return L.includes('자차')?L:[...L,'자차']; };   /* 자차는 늘 있음 (2026.11.30 사용자 「장법 정하는 목록에 자차도 넣어서 (평장,자차) 이렇게」) */
 const bMarks=f=>String((f||{}).burialMark||'').split(',').map(x=>x.trim()).filter(Boolean);
 const burialBase=f=>String((f||{}).burial||'').trim()||[f.burial1,f.burial2].map(v=>String(v||'').trim()).filter(Boolean).join('-');
 function markJoin(v,mk){   /* 「부산추모」 + 봉안 → 「부산추모(봉안)」 · 이미 괄호가 있으면 합침 (밴드 장지 · 변경 안내가 같이 씀) */
@@ -4275,7 +4276,12 @@ function formalOver(c){   /* 회사 보고 양식: 화장장은 정식 이름 (�
   const f=c.f||{}, v=vals(c), nm=cremFormal(cremName(f)||cremReportLabel(f)), F=x=>cremText(x,cremFormal), bur=isBurial(f);
   return {'화장':bur?'':cremStr(f,nm),'화장장':bur?'':nm,'화장장회차':cremWithRound(f,nm),'화장하관':cremOrHagwan(f,nm),'장법화장장':methodPlace(f,true),'장지':F(noMarks(v['장지'])),'1차장지':F(noMarks(v['1차장지'])),'2차장지':F(noMarks(v['2차장지'])),'운행경로':F(v['운행경로'])};
 }
-const reportFill=(body,c)=>fillTpl(body,c,formalOver(c));
+/* 현진시닝 회사 보고 (2026.11.30 사용자 「현진시닝 회사 보고에도 부산영락-부산추모(평장) 이렇게 나오게 — 공원까지 붙일 필요 없고 괄호 안에 장법」)
+   → 정식 이름(formalOver) 대신 짧은 이름(부산영락), 장지 · 1차 · 2차 장지는 밴드처럼 마지막 장지 뒤에 장법 괄호 「부산영락-부산추모(평장,자차)」. 다른 업체는 그대로 정식 이름 · 괄호 없음 */
+function hjOver(c){ const f=c.f||{}, sh=v=>cremText(v,cremShort), b1=String(f.burial1||'').trim(), b2=String(f.burial2||'').trim(), mk=bMarks(f), wm=v=>mk.length&&v?markJoin(v,mk):v;
+  return {'장지':sh(bandBurial(f)),'1차장지':sh(b2?b1:wm(b1)),'2차장지':sh(wm(b2)),'장법화장장':methodPlace(f)}; }
+function hjCo(c){ return caseCoName(c).replace(/\s/g,'')==='현진시닝'; }   /* isHJ 와 같음 (const 보다 위에서 불려도 되게) */
+const reportFill=(body,c)=>fillTpl(body,c,hjCo(c)?hjOver(c):formalOver(c));
 function fillTpl(body,c,over){
   const v={...vals(c),...(over||{})}, burial=isBurial(c.f||{});
   return String(body||'').split('\n').flatMap(line=>{
@@ -4752,12 +4758,12 @@ function renderInput(){
 }
 function bMarkHtml(c){   /* 장법 버튼 (여러 개 · 다시 누르면 빠짐) */
   const on=new Set(bMarks(c.f)), L=[...markList(),...bMarks(c.f).filter(w=>!markList().includes(w))];
-  return `<div class="f f-wrap bmark"><span class="field-label">밴드 장법 <span class="lbl-sub">장지 뒤 괄호 · 여러 개 · 자차 = 화장 뒤 유가족 자차 이동</span></span><span class="crem-picks bmark-picks" role="group" aria-label="장법">${L.map(w=>`<button type="button" class="chip" data-bmark="${esc(w)}" aria-pressed="${on.has(w)}">${esc(w)}</button>`).join('')}</span><p class="calc bmark-preview" id="bmarkPreview" aria-live="polite"></p></div>`;
+  return `<div class="f f-wrap bmark"><span class="field-label"><span style="white-space:nowrap;flex:none">${hjCo(c)?'장법':'밴드 장법'}</span> <span class="lbl-sub">장지 뒤 괄호${hjCo(c)?' (밴드 · 회사 보고)':''} · 여러 개 · 자차 = 화장 뒤 유가족 자차 이동</span></span><span class="crem-picks bmark-picks" role="group" aria-label="장법">${L.map(w=>`<button type="button" class="chip" data-bmark="${esc(w)}" aria-pressed="${on.has(w)}">${esc(w)}</button>`).join('')}</span><p class="calc bmark-preview" id="bmarkPreview" aria-live="polite"></p></div>`;
 }
 function bMarkPaint(c){
   const f=c.f||{}, bp=$('#f_burial'); if(bp) bp.placeholder=bandBurial({...f,burial:''})||'비우면 1차-2차 장지로 채움';
-  const el=$('#bmarkPreview'); if(!el) return; const band=bandBurial(f), co=cremText(noMarks(burialBase(f)),cremFormal);
-  el.textContent=band?`밴드 : ${band}${co&&co!==band?` · 회사 보고 : ${co}`:''}`:'장지를 넣고 장법을 고르면 밴드에 「부산추모(봉안)」처럼 들어갑니다';
+  const el=$('#bmarkPreview'); if(!el) return; const band=bandBurial(f), hj=hjCo(c), co=hj?hjOver(c)['장지']:cremText(noMarks(burialBase(f)),cremFormal);
+  el.textContent=band?(hj?`밴드 : ${band} · 회사 보고 : ${co}`:`밴드 : ${band}${co&&co!==band?` · 회사 보고 : ${co}`:''}`):`장지를 넣고 장법을 고르면 밴드${hj?' · 회사 보고':''}에 「부산추모(봉안)」처럼 들어갑니다`;
 }
 function schedInfo(){
   const c=curCase(); if(!c) return; const f=c.f, el=$('#schedInfo'); if(!el) return;
