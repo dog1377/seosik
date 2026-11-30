@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="icons/gukhwa-apple-180.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="app-version" content="2026.11.30-1">
+<meta name="app-version" content="2026.11.30-2">
 <!-- 첫 화면 가림 (2026.11.14, 사용자: 「새로고침하면 예전 UI · UX 가 0.1초 정도 나오면서 지금 화면이 보임 → 확실하게 수정」)
      원인: 화면을 다 읽기 전(큰 스크립트를 읽는 동안)에 브라우저가 반쯤 읽은 화면을 먼저 그림 → 아직 새 디자인 · 첫 화면이 안 들어간 모습이 잠깐 보임.
      고침: ① 모든 화면 꾸밈(<style>)을 <head> 로 올림 (build.py hoist) ② 이 조각을 <head> 맨 앞에 넣어 화면을 잠깐 투명하게 →
@@ -4024,6 +4024,16 @@ function save(){ if(CHG_ON) chgCatchAll(); syncEnvelopeArchives(); const ok=stor
 const coById=id=>db.companies.find(x=>x.id===id) || db.companies.find(x=>x.id===ETC);
 // 기타 업체로 작성한 건은 직접 넣은 업체명을 씀
 const caseCoName=c=>{ const co=coById(c&&c.companyId); return co.id===ETC&&String((c.f||{}).coName||'').trim()?String(c.f.coName).trim():co.name; };
+/* 넘겨받은 행사 업체 맞추기 (2026.11.30 사용자 「행사 다른 직원에게 넘겨주면 회사명이 기타 업체로 되는 부분 수정」)
+   업체 번호(companyId)는 계정마다 달라서(현진시닝 등은 계정마다 따로 만든 번호) 받은 쪽에 없는 번호면 기타 업체로 보였음.
+   → 넘길 때 업체 이름을 c.coNm 에 적어 보내고(hoPrep), 받은 쪽은 같은 이름의 내 업체 번호로 바꿈. 같은 업체가 없으면 기타 업체 + 업체명(f.coName) */
+function coFix(c){
+  if(!c||!c.companyId||db.companies.some(x=>x.id===c.companyId)) return false;
+  const nm=String(c.coNm||'').trim(); if(!nm) return false;
+  const m=db.companies.find(x=>x.id!==ETC&&coKey(x.name)===coKey(nm));
+  if(m) c.companyId=m.id; else { c.companyId=ETC; const f=c.f||(c.f={}); if(!String(f.coName||'').trim()&&coKey(nm)!==coKey('기타 업체')) f.coName=nm; }
+  return true;
+}
 const reportsEnabled=co=>typeof co.reportsEnabled==='boolean'?co.reportsEnabled:(co.reports||[]).length>0;
 const activeReports=co=>reportsEnabled(co)?(co.reports||[]):[];
 function cremById(id){ return db.crems.find(c=>c.id===id)||LEGACY_CREMS.find(c=>c.id===id); }
@@ -6465,7 +6475,7 @@ function hoFresh(c){ const h=c&&c.handover; return !!(h&&sbUser&&h.to===sbUser.i
 function hoCan(){ return !!(sbUser&&window.dwAcct&&window.dwAcct.leader&&window.dwAcct.leader()); }
 function hoInfo(c){
   const h=c.handover, mine=h&&sbUser&&h.to===sbUser.id, d=h&&h.at?new Date(Number(h.at)):null;
-  const got=mine?`<p class="ho-got">${HO_ICO}<span><b>${esc(h.fromName||'파트장')}</b>님에게서 넘겨받은 행사입니다${d?` · ${d.getMonth()+1}월 ${pad(d.getDate())}일 ${pad(d.getHours())}:${pad(d.getMinutes())}`:''}</span></p>`:'';
+  const got=mine?`<p class="ho-got">${HO_ICO}<span><b>${esc(h.fromName||'파트장')}</b>님에게서 넘겨받은 행사입니다${d?` · ${d.getMonth()+1}월 ${pad(d.getDate())}일 ${pad(d.getHours())}:${pad(d.getMinutes())}`:''}</span></p>${c.companyId&&!db.companies.some(x=>x.id===c.companyId)?'<p class="lvd-note">넘긴 분의 업체를 이 계정에서 찾지 못해 「기타 업체」로 보입니다. 행사 입력에서 업체를 다시 고르면 넣은 내용은 그대로입니다.</p>':''}`:'';   /* 2026.11.30 전에 넘겨받은 행사(업체 이름 없이 옴) */
   if(!hoCan()) return got?`<section class="lvd-sec">${got}</section>`:'';
   const envN=db.envelopes.filter(r=>r.sourceCaseId===c.id).length;
   return `<section class="lvd-sec"><h3>인수인계</h3>${got}<p class="lvd-note">이 행사${envN?`와 봉투 기록 ${envN}건`:''}을 다른 직원에게 넘깁니다. 넘기면 내 행사 목록에서 없어집니다.</p><div><button class="btn" type="button" data-ho-start>${HO_ICO}다른 직원에게 넘기기</button></div></section>`;
@@ -6509,13 +6519,14 @@ function hoOpen(c){
 }
 /* 넘기기 전 「정리됨」 표시 (돈 계산은 그대로) — 되돌릴 때 쓰려고 바꾼 것을 돌려줌 */
 function hoPrep(c,toName){
+  c.coNm=caseCoName(c); c.updated=Date.now();   /* 업체 이름도 같이 보냄 → 받은 쪽이 같은 이름의 업체로 맞춤(coFix) */
   const ch=[], at=new Date().toISOString(), mark=(x,v)=>{ const s=S(x); ch.push({id:x.id,was:s.minusOut?JSON.parse(JSON.stringify(s.minusOut)):null}); s.minusOut=v; x.updated=Date.now(); };
   const by=carryUse().get(c.id);
   if(by&&by.id!==c.id&&settleCalc(c).sendWon<0&&!minusOutOf(c)) mark(c,{who:hoMe(),event:caseTag(by),at,ho:1});
   (S(c).carry||[]).forEach(r=>{ const b=db.cases.find(x=>x.id===r.from); if(!b||b.id===c.id||minusOutOf(b)||settleCalc(b).sendWon>=0) return;
     if(db.cases.some(t=>t.id!==c.id&&((t.s&&t.s.carry)||[]).some(y=>y.from===b.id))) return;   /* 내 다른 정산에서도 뺐으면 그대로 정리됨 */
     mark(b,{who:toName,event:caseTag(c),at,ho:1}); });
-  if(ch.length) save();
+  save();
   return ch;
 }
 function hoRevert(ch){ let n=0; (ch||[]).forEach(x=>{ const c=db.cases.find(y=>y.id===x.id); if(!c) return; const s=S(c); if(x.was) s.minusOut=x.was; else delete s.minusOut; c.updated=Date.now(); n++; }); if(n) save(); }
@@ -6562,8 +6573,9 @@ async function hoUndo(cid,at,nm,ch){
 /* 받은 쪽: 처음 받은 행사 알림 · 봉투 지운 행사는 봉투를 새로 만들지 않음 */
 function hoInbox(){
   if(!hoIn.length) return; const ids=[...new Set(hoIn)]; hoIn=[];
-  const seen=db.hoSeen&&typeof db.hoSeen==='object'?db.hoSeen:(db.hoSeen={}), fresh=[];
+  const seen=db.hoSeen&&typeof db.hoSeen==='object'?db.hoSeen:(db.hoSeen={}), fresh=[];   /* 저장 · 그리기는 sbAfterApply 가 함 */
   ids.forEach(id=>{ const c=db.cases.find(x=>x.id===id), h=c&&c.handover; if(!h||!sbUser||h.to!==sbUser.id) return;
+    if(coFix(c)) c.updated=Date.now();   /* 업체를 내 업체 번호로 */
     const k=String(h.at||''); if(seen[id]===k) return; seen[id]=k;
     if(h.envSkip&&!db.envelopes.some(r=>r.sourceCaseId===id)&&!db.envelopeSkipped.includes(id)) db.envelopeSkipped.push(id);
     if(Date.now()-(Number(h.at)||0)<7*864e5) fresh.push(c); });

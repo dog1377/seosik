@@ -153,6 +153,9 @@ SETUP = r"""(()=>{
      s.urnCollect='90'; r.push(settleCalc(h).send);   /* 제공인데 수금이 남아 있어도 계산에 안 들어감 */
      r.push(scrOn(h,SCR[SCR_I('urnCollect')]), scrOn(h,SCR[SCR_I('urnCost')]), scrOn(h,SCR[SCR_I('urnType')]));
      return r; })(),
+   coFix:(()=>{ const r=[];   // 2026.11.30 넘겨받은 행사: 내 계정에 없는 업체 번호 → 같은 이름의 내 업체로 (없으면 기타 업체 + 업체명)
+     for(const nm of ['현진시닝','없는상조','']){ startCase(co('디더블유')); const c=curCase(); c.companyId='남의번호'; c.coNm=nm; r.push(coFix(c)+'|'+caseCoName(c)+'|'+(c.companyId===ETC)); }
+     return r; })(),
    etc:(()=>{ const e=coById(ETC), g=db.companies.find(x=>x.name==='고이장례연구소'), r=[activeReports(e).length, activeReports(g).length>0];   // 2026.11.24 기타 업체 = 고이 양식 없음
      const keep=e.reports; e.reports=[{id:'a',name:'보고 양식',body:GOI_REPORT},{id:'b',name:'내 양식',body:'장소 : {장소}'}]; e.reportsEnabled=true; etcNoGoi(); r.push(e.reports.map(x=>x.name).join(',')); e.reports=keep; delete e.reportsEnabled;
      startCase(ETC); r.push(outViews(curCase()).some(([k])=>/^rep/.test(k))); return r; })(),
@@ -243,6 +246,7 @@ EXPECT = [
         '-9만원', '0', False, True, '현금,현금,현금,카드', '3,685,000원', '남상복 6세트 추가|300000|본사송금', False]),
     ('유골함 제공 (카톡 「유골함 : 봉분골드천향(제공)」 · 「유골함원가 : 25만원」, 보내는금액 · 영수증 · 수당은 유골함 없이 · 받은 카톡도 제공으로 읽음)', 'urnGive', [
         '3,385,000원', '유골함 : 봉분골드천향(제공) / 유골함원가 : 25만원', '2,815,000원', 2575000, '유골함 :', 'give|봉분골드천향|250000|', '2,815,000원', False, True, True]),
+    ('넘겨받은 행사 업체 맞추기 (같은 이름 → 내 업체 · 없으면 기타 업체 + 업체명 · 이름이 없으면 그대로)', 'coFix', ['true|현진시닝|false', 'true|없는상조|true', 'false|기타 업체|false']),
     ('기타 업체 = 회사 보고 양식 없음 (고이 양식만 빠지고 직접 만든 양식은 남음, 고이는 그대로)', 'etc', [0, True, '내 양식', False]),
     ('고이 수금액 = 잔액 − 공제 + 추가 (이행완료확인서 한 번만: 붙여넣기 · 붙여넣은 뒤 있음 · 직접 적은 줄)', 'goiBal', ['2,771,100원', None, '2781100', 2771100, '2,771,100원', '2,771,100원', '2,781,100원', '2,621,100원', '잔액 2,781,100원에서 제단공제 20만원 빼고 · 공제 · 추가 +4만원 → 2,621,100원']),
     ('금액 고치면 바로 (고이 붙여넣은 잔액 → 상품금액 기준, 할인 · 상품금액 고치면 수금액 · 지난 마이너스 따라감)', 'live', [True, '289', '', '2,771,100원', '2,741,100원', 2741100, '2,851,100원', '10월3번행사 -18만원 / 보내는금액 : 306만원', '10월3번행사 -8만원 / 보내는금액 : 316만원', '헌화 : / 보내는금액 : 324만원', True]),
