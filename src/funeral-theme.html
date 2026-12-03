@@ -385,6 +385,61 @@ body[data-tab="admin"] #newCase,body[data-tab="poster"] #newCase{display:none}
 /* 배송 (2026.10.30, 행사와 따로 · 현진시닝 배송 양식 4가지) */
 /* 배송 기록 4단 구조 (2026.11.14): 틀은 list-kit.html(pg-* · kpi-card · lv-table t-deliv), 입력 칸 · 양식은 서랍(#dwDr .dv-dr) */
 body[data-tab="deliv"] .page-intro,body[data-tab="deliv"] #newCase{display:none!important}
+/* 정산 카톡 검사 · 파트원 행사 (2026.12.03): 행사 상자 · 단계 칸 · 새 행사 · 저장 버튼 없음 (행사 기록과 따로, 파트원 행사는 보기만) */
+body[data-tab="check"] .wrap>.top,body[data-tab="team"] .wrap>.top,
+body[data-tab="check"] #newCase,body[data-tab="team"] #newCase,body[data-tab="check"] #saveNow,body[data-tab="team"] #saveNow,body[data-tab="check"] #saveState,body[data-tab="team"] #saveState{display:none!important}
+#p-check,#p-team{display:grid;gap:20px}
+@media (max-width:699px){ #p-check,#p-team{gap:16px;padding-top:14px;padding-bottom:24px} }
+/* 파트원 행사 (2026.12.03 시안 1안): 달 · 파트 · 검색 한 줄 → 사람마다 카드(접기) → 행사 줄 → 오른쪽 서랍(보기만) */
+.tm-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.tm-mon{display:flex;align-items:center;gap:4px;flex:none}
+.tm-mon b{min-width:104px;text-align:center;font-size:16px;font-weight:700;color:var(--ink)}
+.tm-mon .icon-btn{width:44px;height:44px;display:inline-grid;place-items:center;padding:0;border-radius:10px}
+.tm-mon .icon-btn .ui-icon{width:20px;height:20px}
+.tm-parts{display:flex;flex-wrap:wrap;gap:6px}
+.tm-chip{min-height:40px;padding:0 14px;border:0;border-radius:999px;background:var(--btn2,#F1F5F9);color:var(--ink);font:inherit;font-size:14.5px;font-weight:600;cursor:pointer}
+.tm-chip[aria-pressed="true"]{background:var(--ink,#1B2537);color:var(--surface,#fff)}
+.tm-q{flex:1 1 220px}
+@media (max-width:699px){   /* 휴대폰: 달 · 파트 · 검색을 한 줄씩 (옆으로 밀리지 않게) */
+  #p-team .tm-bar{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+  #p-team .tm-mon b{flex:1}
+  #p-team .tm-parts{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+  #p-team .tm-chip{flex:none}
+  #p-team .tm-q{flex:none;width:100%}
+}
+.tm-list{display:grid;gap:12px}
+.tm-p{overflow:hidden}
+.tm-ph{width:100%;display:flex;align-items:center;gap:12px;min-height:68px;padding:12px 16px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.tm-ph:disabled{cursor:default;opacity:1}
+.tm-ph[aria-expanded="true"]{border-bottom:1px solid var(--line)}
+.tm-av{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:50%;font-weight:700;font-size:16px}
+.tm-av.sm{width:30px;height:30px;font-size:13px}
+.tm-pt{flex:1;min-width:0;display:grid;gap:2px}
+.tm-pt b{font-size:16px;font-weight:700}
+.tm-pt small,.tm-rt small{font-size:13.5px;line-height:1.4;color:var(--muted);word-break:keep-all}
+.tm-chev{width:20px;height:20px;flex:none;color:var(--muted);transition:transform .16s ease}
+.tm-ph[aria-expanded="true"] .tm-chev{transform:rotate(180deg)}
+.tm-rows{display:grid}
+.tm-row{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 16px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.tm-row:first-child{border-top:0}
+.tm-row.on{background:var(--bg-selected,#EFF4FF)}
+.tm-no{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:10px;background:var(--bg-selected,#EFF4FF);color:var(--brand,#2457D6);font-weight:700;font-size:14px}
+.tm-rt{flex:1;min-width:0;display:grid;gap:2px}
+.tm-rt b{font-size:15.5px;font-weight:700;word-break:keep-all}
+.tm-note{margin:0;font-size:13.5px;line-height:1.6;color:var(--muted);word-break:keep-all}
+.tm-note .btn.link{min-height:0;padding:0;font-size:13.5px;vertical-align:baseline}
+@media (hover:hover){.tm-ph:not(:disabled):hover,.tm-row:hover{background:var(--bg-hover,#F6F8FB)}}
+.tm-ph:focus-visible,.tm-row:focus-visible,.tm-chip:focus-visible{outline:2px solid var(--brand,#2457D6);outline-offset:-2px}
+.tm-dr{display:grid;gap:0}
+.tm-who{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px;font-size:14px;color:var(--ink-2,var(--ink))}
+.tm-who small{margin-left:auto;font-size:13px;color:var(--muted)}
+.tm-tabs{display:flex;gap:2px;margin:0 0 18px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tm-tabs button{flex:1 0 auto;min-height:46px;padding:0 10px;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.tm-tabs button[aria-selected="true"]{color:var(--brand,#2457D6);border-bottom-color:var(--brand,#2457D6);font-weight:700}
+.tm-oh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tm-oh h3 small{margin-left:6px;font-size:13px;font-weight:500;color:var(--muted)}
+.tm-out{font-size:14.5px;background:var(--field)}
+@media (prefers-reduced-motion:reduce){.tm-chev{transition:none}}
 #p-deliv{display:grid;gap:24px}
 @media (max-width:699px){ #p-deliv{gap:16px;padding-bottom:24px} }
 .dv-dr .out-head h3{margin:0}
@@ -669,6 +724,19 @@ textarea.input.pz-ta{min-height:132px;height:auto;resize:vertical;padding:12px 1
 .dsh-amt .st-open,.dsh-amt .st-changed{color:var(--dsh-amber-i)}
 .dsh-amt .st-minus{color:var(--dsh-red-i)}
 .dsh:has(.dsh-acc){gap:12px}
+/* 정산 카톡 검사 · 파트원 행사 큰 버튼 (2026.12.03 시안 1안 — 요약 카드 바로 아래, 파트원 행사는 파트장만) */
+.dsh-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dsh-tools.one{grid-template-columns:minmax(0,1fr)}
+.dsh-tool{display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-height:116px;padding:16px;box-sizing:border-box;border:0;border-radius:16px;background:var(--dsh-card);box-shadow:var(--dsh-shadow);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.dsh-tools.one .dsh-tool{flex-direction:row;align-items:center;min-height:76px}
+.dsh-ti{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:var(--dsh-blue);color:var(--dsh-blue-i);flex:none}
+.dsh-ti svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.dsh-tt{display:grid;gap:2px;min-width:0}
+.dsh-tt b{font-size:16.5px;font-weight:700;line-height:1.35;letter-spacing:-.02em;word-break:keep-all}
+.dsh-tt small{font-size:13.5px;line-height:1.4;color:var(--dsh-sub);word-break:keep-all}
+.dsh-tool:focus-visible{outline:2px solid var(--brand,#2457D6);outline-offset:2px}
+@media (hover:hover){.dsh-tool:hover{background:var(--bg-hover,#F6F8FB)}}
+@media (min-width:1000px){ .dsh:has(.dsh-acc)>.dsh-tools{column-span:all} .dsh-tool{flex-direction:row;align-items:center;min-height:84px} }
 /* 넓은 화면 첫 화면 (2026.11.25 왼쪽 메뉴 맨 위 「홈 화면」 — PC · 태블릿에서도 엶): 요약 카드는 한 줄 · 묶음은 두 칸 */
 body[data-tab="home"] .page-intro{display:none}
 @media (min-width:1000px){

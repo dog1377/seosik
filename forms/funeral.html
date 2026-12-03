@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="icons/gukhwa-apple-180.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="app-version" content="2026.11.30-2">
+<meta name="app-version" content="2026.12.03-1">
 <!-- 첫 화면 가림 (2026.11.14, 사용자: 「새로고침하면 예전 UI · UX 가 0.1초 정도 나오면서 지금 화면이 보임 → 확실하게 수정」)
      원인: 화면을 다 읽기 전(큰 스크립트를 읽는 동안)에 브라우저가 반쯤 읽은 화면을 먼저 그림 → 아직 새 디자인 · 첫 화면이 안 들어간 모습이 잠깐 보임.
      고침: ① 모든 화면 꾸밈(<style>)을 <head> 로 올림 (build.py hoist) ② 이 조각을 <head> 맨 앞에 넣어 화면을 잠깐 투명하게 →
@@ -304,6 +304,7 @@ a.dwg-t{text-decoration:none}
     grid: I('<rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/>'),
     bell: I('<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>'),
     check: I('<circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.2 2.4 2.4 4.6-4.8"/>'),
+    kcheck: I('<rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 18 21H6a1.5 1.5 0 0 1-1.5-1.5v-13A1.5 1.5 0 0 1 6 5h2"/><path d="m9 14 2 2 4-4.5"/>'),   /* 정산 카톡 검사 (2026.12.03) */
     ext: I('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'),
     user: I('<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>'),
     logout: I('<path d="M9 20H5.5A1.5 1.5 0 0 1 4 18.5v-13A1.5 1.5 0 0 1 5.5 4H9"/><path d="M15.5 16.5 20 12l-4.5-4.5"/><path d="M20 12H9"/>')
@@ -893,11 +894,11 @@ window.dwSide = (function () {
       { k: 'forms', l: '서식', ic: 'doc', items: [['gather', '취합', './#gather'], ['forms', '서식 작성', './#forms'], ['company', '회사 서류', 'admin.html'], ['docs', '자료실', './#docs']] }];
     var L = role() === 'leader', S = [
       { k: 'work', l: '행사 업무', ic: 'list', items: [['new', '행사 등록', 'funeral.html#new', 'btn'], ['list', '행사 목록', 'funeral.html#list'], ['poster', '장례일정표', 'funeral.html#poster']] },
-      { k: 'money', l: '정산 · 봉투', ic: 'settle', items: [['todo', '정산할 행사', 'funeral.html#todo'], ['envelopes', '봉투정리', 'funeral.html#envelopes']] },
+      { k: 'money', l: '정산 · 봉투', ic: 'settle', items: [['todo', '정산할 행사', 'funeral.html#todo'], ['envelopes', '봉투정리', 'funeral.html#envelopes'], ['check', '정산 카톡 검사', 'funeral.html#check']] },   /* 정산 카톡 검사 (2026.12.03) */
       { k: 'crem', l: '화장예약', ic: 'crem', items: [['cremres', '화장예약', CREM_RES, 'ext'], ['crem', '화장예약 조회', CREM, 'ext'], ['crem2', '개장유골 화장예약', CREM_OLD, 'ext']] }];
     if (L) S.push({ k: 'forms', l: '서식', ic: 'doc', items: [['weekly', '주간보고', './#weekly'], ['minutes', '회의록', './#minutes'], ['review', '후기보고', './#review'], ['consult', '상담서', './#consult'], ['company', '회사 서류', 'admin.html']] });
     S.push({ k: 'ship', l: '배송', ic: 'truck', items: [['dnew', '새 배송', 'funeral.html#dnew'], ['deliv', '배송 기록', 'funeral.html#deliv']].concat(L ? [['ship', '탁송 · 출고', './#ship'], ['stock', '물품 수령 · 불출', './#stock']] : []) });
-    S.push({ k: 'share', l: SHARE_L, ic: 'board', items: [['board', '파트 게시판', './#board']].concat(L ? [['bstatus', '파트 현황', './#board:status'], ['bpeople', '파트원 관리', './#board:people']] : [], [['docs', '자료실', './#docs'], ['duty', '휴무 · 당직', 'funeral.html#duty', 'duty']]) });
+    S.push({ k: 'share', l: SHARE_L, ic: 'board', items: [['board', '파트 게시판', './#board']].concat(L ? [['team', '파트원 행사', 'funeral.html#team'], ['bstatus', '파트 현황', './#board:status'], ['bpeople', '파트원 관리', './#board:people']] : [], [['docs', '자료실', './#docs'], ['duty', '휴무 · 당직', 'funeral.html#duty', 'duty']]) });
     return S;
   }
   var RAIL = { work: '행사', money: '정산', crem: '화장', forms: '서식', ship: '배송', share: '파트' };
@@ -1994,6 +1995,13 @@ body.split #p-settle .wz{max-width:none}
 .ck-how li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
 .ck-how li b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .ck-how li.sum{border-bottom:3px double var(--ink);font-weight:700}
+/* 정산 카톡 검사 화면 (2026.12.03, 따로 화면 #p-check): 넓은 화면은 붙여 넣기 · 결과 | 고친 카톡 나란히 */
+.ck-grid{display:grid;gap:16px}
+.ck-main,.ck-side{display:grid;gap:16px;min-width:0;align-content:start}
+.ck-side:has(#ckOutBox[hidden]){display:none}
+.ck-sec .sec-head h2 label{font:inherit;color:inherit}
+.ck-acts{flex-wrap:wrap}
+@media (min-width:900px){ .ck-grid{grid-template-columns:minmax(0,1fr) minmax(340px,42%);align-items:start} .ck-side{position:sticky;top:calc(var(--ab-h) + var(--tn-h,0px) + 14px + env(safe-area-inset-top,0px))} }
 .wz-card .wz-choice.wz-co{gap:10px}
 .wz-card .wz-choice.wz-co button{min-height:58px;border-radius:14px;padding:8px 10px}
 .wz-card .wz-choice.wz-co button b{font-size:16px;word-break:keep-all}
@@ -2037,7 +2045,6 @@ body.split #p-settle .wz{max-width:none}
 .wz-rc-row{display:grid;gap:10px;margin-top:-10px}
 .wz-rc-row.two{grid-template-columns:1fr 1fr}
 .wz-rc-row .btn{min-height:50px;font-size:15px}
-.wz-card .wz-ck{justify-self:center;margin-top:-8px;border-color:transparent;background:none;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
 .out-tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line);-webkit-overflow-scrolling:touch;scroll-padding:0 12px}
 .out-tabs::-webkit-scrollbar{display:none}
 .out-tabs:empty{display:none}
@@ -2454,6 +2461,61 @@ body[data-tab="admin"] #newCase,body[data-tab="poster"] #newCase{display:none}
 /* 배송 (2026.10.30, 행사와 따로 · 현진시닝 배송 양식 4가지) */
 /* 배송 기록 4단 구조 (2026.11.14): 틀은 list-kit.html(pg-* · kpi-card · lv-table t-deliv), 입력 칸 · 양식은 서랍(#dwDr .dv-dr) */
 body[data-tab="deliv"] .page-intro,body[data-tab="deliv"] #newCase{display:none!important}
+/* 정산 카톡 검사 · 파트원 행사 (2026.12.03): 행사 상자 · 단계 칸 · 새 행사 · 저장 버튼 없음 (행사 기록과 따로, 파트원 행사는 보기만) */
+body[data-tab="check"] .wrap>.top,body[data-tab="team"] .wrap>.top,
+body[data-tab="check"] #newCase,body[data-tab="team"] #newCase,body[data-tab="check"] #saveNow,body[data-tab="team"] #saveNow,body[data-tab="check"] #saveState,body[data-tab="team"] #saveState{display:none!important}
+#p-check,#p-team{display:grid;gap:20px}
+@media (max-width:699px){ #p-check,#p-team{gap:16px;padding-top:14px;padding-bottom:24px} }
+/* 파트원 행사 (2026.12.03 시안 1안): 달 · 파트 · 검색 한 줄 → 사람마다 카드(접기) → 행사 줄 → 오른쪽 서랍(보기만) */
+.tm-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.tm-mon{display:flex;align-items:center;gap:4px;flex:none}
+.tm-mon b{min-width:104px;text-align:center;font-size:16px;font-weight:700;color:var(--ink)}
+.tm-mon .icon-btn{width:44px;height:44px;display:inline-grid;place-items:center;padding:0;border-radius:10px}
+.tm-mon .icon-btn .ui-icon{width:20px;height:20px}
+.tm-parts{display:flex;flex-wrap:wrap;gap:6px}
+.tm-chip{min-height:40px;padding:0 14px;border:0;border-radius:999px;background:var(--btn2,#F1F5F9);color:var(--ink);font:inherit;font-size:14.5px;font-weight:600;cursor:pointer}
+.tm-chip[aria-pressed="true"]{background:var(--ink,#1B2537);color:var(--surface,#fff)}
+.tm-q{flex:1 1 220px}
+@media (max-width:699px){   /* 휴대폰: 달 · 파트 · 검색을 한 줄씩 (옆으로 밀리지 않게) */
+  #p-team .tm-bar{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+  #p-team .tm-mon b{flex:1}
+  #p-team .tm-parts{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+  #p-team .tm-chip{flex:none}
+  #p-team .tm-q{flex:none;width:100%}
+}
+.tm-list{display:grid;gap:12px}
+.tm-p{overflow:hidden}
+.tm-ph{width:100%;display:flex;align-items:center;gap:12px;min-height:68px;padding:12px 16px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.tm-ph:disabled{cursor:default;opacity:1}
+.tm-ph[aria-expanded="true"]{border-bottom:1px solid var(--line)}
+.tm-av{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:50%;font-weight:700;font-size:16px}
+.tm-av.sm{width:30px;height:30px;font-size:13px}
+.tm-pt{flex:1;min-width:0;display:grid;gap:2px}
+.tm-pt b{font-size:16px;font-weight:700}
+.tm-pt small,.tm-rt small{font-size:13.5px;line-height:1.4;color:var(--muted);word-break:keep-all}
+.tm-chev{width:20px;height:20px;flex:none;color:var(--muted);transition:transform .16s ease}
+.tm-ph[aria-expanded="true"] .tm-chev{transform:rotate(180deg)}
+.tm-rows{display:grid}
+.tm-row{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 16px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.tm-row:first-child{border-top:0}
+.tm-row.on{background:var(--bg-selected,#EFF4FF)}
+.tm-no{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:10px;background:var(--bg-selected,#EFF4FF);color:var(--brand,#2457D6);font-weight:700;font-size:14px}
+.tm-rt{flex:1;min-width:0;display:grid;gap:2px}
+.tm-rt b{font-size:15.5px;font-weight:700;word-break:keep-all}
+.tm-note{margin:0;font-size:13.5px;line-height:1.6;color:var(--muted);word-break:keep-all}
+.tm-note .btn.link{min-height:0;padding:0;font-size:13.5px;vertical-align:baseline}
+@media (hover:hover){.tm-ph:not(:disabled):hover,.tm-row:hover{background:var(--bg-hover,#F6F8FB)}}
+.tm-ph:focus-visible,.tm-row:focus-visible,.tm-chip:focus-visible{outline:2px solid var(--brand,#2457D6);outline-offset:-2px}
+.tm-dr{display:grid;gap:0}
+.tm-who{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px;font-size:14px;color:var(--ink-2,var(--ink))}
+.tm-who small{margin-left:auto;font-size:13px;color:var(--muted)}
+.tm-tabs{display:flex;gap:2px;margin:0 0 18px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tm-tabs button{flex:1 0 auto;min-height:46px;padding:0 10px;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.tm-tabs button[aria-selected="true"]{color:var(--brand,#2457D6);border-bottom-color:var(--brand,#2457D6);font-weight:700}
+.tm-oh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tm-oh h3 small{margin-left:6px;font-size:13px;font-weight:500;color:var(--muted)}
+.tm-out{font-size:14.5px;background:var(--field)}
+@media (prefers-reduced-motion:reduce){.tm-chev{transition:none}}
 #p-deliv{display:grid;gap:24px}
 @media (max-width:699px){ #p-deliv{gap:16px;padding-bottom:24px} }
 .dv-dr .out-head h3{margin:0}
@@ -2734,6 +2796,19 @@ textarea.input.pz-ta{min-height:132px;height:auto;resize:vertical;padding:12px 1
 .dsh-amt .st-open,.dsh-amt .st-changed{color:var(--dsh-amber-i)}
 .dsh-amt .st-minus{color:var(--dsh-red-i)}
 .dsh:has(.dsh-acc){gap:12px}
+/* 정산 카톡 검사 · 파트원 행사 큰 버튼 (2026.12.03 시안 1안 — 요약 카드 바로 아래, 파트원 행사는 파트장만) */
+.dsh-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dsh-tools.one{grid-template-columns:minmax(0,1fr)}
+.dsh-tool{display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-height:116px;padding:16px;box-sizing:border-box;border:0;border-radius:16px;background:var(--dsh-card);box-shadow:var(--dsh-shadow);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.dsh-tools.one .dsh-tool{flex-direction:row;align-items:center;min-height:76px}
+.dsh-ti{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:var(--dsh-blue);color:var(--dsh-blue-i);flex:none}
+.dsh-ti svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.dsh-tt{display:grid;gap:2px;min-width:0}
+.dsh-tt b{font-size:16.5px;font-weight:700;line-height:1.35;letter-spacing:-.02em;word-break:keep-all}
+.dsh-tt small{font-size:13.5px;line-height:1.4;color:var(--dsh-sub);word-break:keep-all}
+.dsh-tool:focus-visible{outline:2px solid var(--brand,#2457D6);outline-offset:2px}
+@media (hover:hover){.dsh-tool:hover{background:var(--bg-hover,#F6F8FB)}}
+@media (min-width:1000px){ .dsh:has(.dsh-acc)>.dsh-tools{column-span:all} .dsh-tool{flex-direction:row;align-items:center;min-height:84px} }
 /* 넓은 화면 첫 화면 (2026.11.25 왼쪽 메뉴 맨 위 「홈 화면」 — PC · 태블릿에서도 엶): 요약 카드는 한 줄 · 묶음은 두 칸 */
 body[data-tab="home"] .page-intro{display:none}
 @media (min-width:1000px){
@@ -3356,6 +3431,8 @@ html body .case-steps small{font-size:13px}
   <section id="p-envelopes" class="stack" hidden></section>
   <section id="p-poster" class="stack" hidden></section>
   <section id="p-deliv" class="stack" hidden></section>
+  <section id="p-check" class="stack" hidden aria-label="정산 카톡 검사"></section>
+  <section id="p-team" class="stack" hidden aria-label="파트원 행사"></section>
 
   <section id="p-duty" hidden><iframe id="dutyFrame" title="휴무 · 당직표"></iframe></section>
 
@@ -3478,7 +3555,6 @@ html body .case-steps small{font-size:13px}
     <div class="co-list" id="coList"></div>
     <button class="btn primary" id="pickSettle" type="button" data-quick-settle>행사 입력 없이 정산만</button>
     <button class="btn" id="pickEnvelope" type="button">행사 등록 없이 봉투 1건 추가</button>
-    <button class="btn" id="pickCheck" type="button" data-ck-open>받은 정산 카톡 검사</button>
     <button class="btn" id="pickCancel" type="button">닫기</button>
   </div>
 </div>
@@ -3519,7 +3595,7 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const WD=['일','월','화','수','목','금','토'];
 const KEY='funeral-band-v2';
 const store={ get(d){ try{ const v=localStorage.getItem(KEY); return v?JSON.parse(v):d; }catch(e){ return d; } },
-              set(v){ if(window.DW_FREEZE||document.documentElement.classList.contains('dw-gated')) return true; /* 다른 창에서 계정을 바꾸는 중 · 로그인 전(로그인 화면) → 쓰지 않음. 로그인 전에 화면이 기록을 고쳐 쓰면 「내 계정에 다 올라감」이 깨짐 (2026.10.28-22) */ try{ localStorage.setItem(KEY, JSON.stringify(v)); return true; }catch(e){ return false; } } };
+              set(v){ if(window.DW_FREEZE||window.__tmView||document.documentElement.classList.contains('dw-gated')) return true; /* 다른 창에서 계정을 바꾸는 중 · 로그인 전(로그인 화면) → 쓰지 않음. 로그인 전에 화면이 기록을 고쳐 쓰면 「내 계정에 다 올라감」이 깨짐 (2026.10.28-22) */ try{ localStorage.setItem(KEY, JSON.stringify(v)); return true; }catch(e){ return false; } } };
 
 /* ---------- 기본 양식 ---------- */
 const DEFAULT_ITEMS=['현진저마(남) 제공','생화꽃관장식 제공','장의차량 배차완료','장의차량 100km(실제운행거리)','영정사진 가족준비','헌화 30송이 제공'];
@@ -4020,7 +4096,8 @@ if(!db.vGoiEnd){ const goi=db.companies.find(x=>isGoi(x)); if(goi){ if(!goi.repo
 const goiLike=b=>{ const k=String(b||'').replace(/\s/g,''); return k===GOI_REPORT.replace(/\s/g,'')||/^장소:\{장소\}상품:\{상품\}고인:\{고인이름\}/.test(k); };
 function etcNoGoi(){ const e=(db.companies||[]).find(x=>x.id===ETC); if(!e||!Array.isArray(e.reports)) return; const r=e.reports.filter(x=>!goiLike(x&&x.body)); if(r.length!==e.reports.length){ e.reports=r; if(!r.length) delete e.reportsEnabled; } }
 etcNoGoi();
-function save(){ if(CHG_ON) chgCatchAll(); syncEnvelopeArchives(); const ok=store.set(db); updateSaveState(ok?'saved':'error'); if(ok&&(db.cases.length||db.envelopes.length)) askPersist(); if(ok&&typeof sbSchedule==='function') sbSchedule(); return ok; }
+function save(){ if(window.__tmView) return true;   /* 파트원 행사를 계산하는 동안(tmWith)은 이 기기 · 내 계정에 아무것도 저장하지 않음 */
+  if(CHG_ON) chgCatchAll(); syncEnvelopeArchives(); const ok=store.set(db); updateSaveState(ok?'saved':'error'); if(ok&&(db.cases.length||db.envelopes.length)) askPersist(); if(ok&&typeof sbSchedule==='function') sbSchedule(); return ok; }
 const coById=id=>db.companies.find(x=>x.id===id) || db.companies.find(x=>x.id===ETC);
 // 기타 업체로 작성한 건은 직접 넣은 업체명을 씀
 const caseCoName=c=>{ const co=coById(c&&c.companyId); return co.id===ETC&&String((c.f||{}).coName||'').trim()?String(c.f.coName).trim():co.name; };
@@ -4372,7 +4449,7 @@ function updateSaveState(state){
 }
 function updateWorkspace(t){
   document.body.dataset.tab=t;
-  const titles={home:['DW장례업무','필요한 업무를 눌러 바로 여십시오.'],list:['행사 목록','모든 행사를 한눈에 보고, 찾고, 정산 상태를 관리하십시오.'],input:['행사 입력','행사 정보를 입력하면 업체별 보고 양식이 완성됩니다.'],out:['양식 · 복사','완성된 양식을 확인하고 필요한 양식을 복사하십시오.'],sched:['행사 보고서','장례행사 일정표(보고서)를 한 단계씩 채우고 이미지 · 엑셀로 저장하십시오.'],deliv:['배송','현진시닝 단순용품 · 인력지원 · 인력+차량 · 인력+대체 양식을 만들고 복사하십시오. 행사 기록 · 정산과는 따로 저장됩니다.'],poster:['장례일정표','빈소에 붙이는 주요 장례일정을 행사 입력과 따로 적고 인쇄 · 저장하십시오.'],settle:['정산 · 수당','수금 내역과 회사 정산금, 개인 수당을 확인하십시오.'],envelopes:['월별 봉투정리','행사별 봉투를 모아 월 합계와 출금할 지폐 장수를 확인하십시오.'],admin:['설정','모든 설정을 한곳에서 정합니다.']};
+  const titles={home:['DW장례업무','필요한 업무를 눌러 바로 여십시오.'],list:['행사 목록','모든 행사를 한눈에 보고, 찾고, 정산 상태를 관리하십시오.'],input:['행사 입력','행사 정보를 입력하면 업체별 보고 양식이 완성됩니다.'],out:['양식 · 복사','완성된 양식을 확인하고 필요한 양식을 복사하십시오.'],sched:['행사 보고서','장례행사 일정표(보고서)를 한 단계씩 채우고 이미지 · 엑셀로 저장하십시오.'],deliv:['배송','현진시닝 단순용품 · 인력지원 · 인력+차량 · 인력+대체 양식을 만들고 복사하십시오. 행사 기록 · 정산과는 따로 저장됩니다.'],poster:['장례일정표','빈소에 붙이는 주요 장례일정을 행사 입력과 따로 적고 인쇄 · 저장하십시오.'],settle:['정산 · 수당','수금 내역과 회사 정산금, 개인 수당을 확인하십시오.'],envelopes:['월별 봉투정리','행사별 봉투를 모아 월 합계와 출금할 지폐 장수를 확인하십시오.'],admin:['설정','모든 설정을 한곳에서 정합니다.'],check:['정산 카톡 검사','받은 정산 카톡을 붙여 넣으면 정산 규칙대로 다시 계산합니다.'],team:['파트원 행사','파트원이 앱에 입력한 행사를 봅니다. 보기만 할 수 있습니다.']};
   const info=titles[t]||['휴무 · 당직',''];
   { const si=STEP_KEYS.indexOf(t); $('#pageTitle').innerHTML=(si>=0?`<span class="pt-step">${si+1}단계</span>`:'')+esc(info[0]); } $('#pageDesc').textContent=info[1];
   $('#newCase').innerHTML=uiIcon('plus')+(t==='envelopes'?'봉투 1건 추가':t==='settle'?'새 정산':t==='deliv'?'새 배송':'새 행사');
@@ -4915,7 +4992,7 @@ function openPicker(mode){
   $('#coList').innerHTML=coButtons('data-pick');
   $('#pickTitle').textContent=mode==='change'?'업체 변경':'어느 업체 행사입니까?';
   $('#pickCancel').hidden=false;
-  $('#pickEnvelope').hidden=$('#pickSettle').hidden=$('#pickCheck').hidden=$('#pickPaste').hidden=mode==='change';
+  $('#pickEnvelope').hidden=$('#pickSettle').hidden=$('#pickPaste').hidden=mode==='change';
   $('#picker').hidden=false;
 }
 function closePicker(){ $('#picker').hidden=true; }
@@ -7923,7 +8000,7 @@ function wzScreen(c,id){
   else if(x.kind==='done'){ if(settleCalc(c).sendWon<0) q='이 행사는 차감 대기입니다';
     body=stepBody('done',c,false)+`<button class="btn primary wz-go" type="button" data-wz-copy>정산 카톡 복사</button>`+sentRow(c)
       +(fs=>fs.length?`<div class="wz-rc-row${fs.length>1?' two':''}">${fs.map(fm=>`<button class="btn" type="button" data-rc-copy="${fm.kind}">${fm.title} 복사</button>`).join('')}</div>`:'')(rcptForms(c))
-      +`<button class="btn sm wz-ck" type="button" data-ck-open>받은 정산 카톡 검사</button>${stepNextHTML('settle')}`; }
+      +stepNextHTML('settle'); }
   if(x.kind!=='done' && wzFromDone.has(c.id)) body+=`<button class="btn wz-go wz-go2" type="button" data-wz-to="done">확인 화면으로 돌아가기</button>`;
   return `<div class="wz-card" data-scr="${x.id}"><div class="wz-head"><h2 class="wz-q" tabindex="-1">${esc(q)}</h2>${sub?`<p class="wz-sub${x.warn?' warn':''}">${sub}</p>`:''}</div>${body}</div>`;
 }
@@ -7991,20 +8068,24 @@ function wzReview(c,d){
     rows.unshift(['info', null, [no&&`${no}번`, String(f.place||'').trim(), p&&`발인 ${p.mo}/${p.d}`].filter(Boolean).join(' · ')||'안 넣음']); }
   return rows.map(([g,w,note])=>`<button type="button" class="wz-rv" data-wz-to="${scrFirst(c,g)}"><span class="wz-rv-k"><b>${esc(GRP_T[g])}</b><small>${esc(note)}</small></span><span class="wz-rv-v ${w==null?'zero':w<0?'minus':w?'':'zero'}">${w==null?'':sg(w)}</span>${SV_R}</button>`).join('');
 }
-let ckOn=false, ckText='', ckTimer=0;
-function openCheck(){ ckOn=true; if(!$('#picker').hidden) closePicker(); if(db.tab!=='settle') setTab('settle'); else renderSettle(); window.scrollTo(0,0); }
+/* ---------- 정산 카톡 검사 화면 (2026.12.03 사용자 「정산카톡검사 보기 쉽게 홈화면쪽으로 빼줘」 — 시안 1안)
+   예전에는 정산 화면 안(행사 상자 · 단계 칸 아래)에서 열렸음 → 따로 화면 「check」(행사 상자 없음). 여는 곳: 첫 화면 큰 버튼 · 왼쪽 메뉴 정산 · 봉투 「정산 카톡 검사」.
+   검사 계산(parseSettleKakao · checkSettleKakao)은 그대로, 행사로는 저장하지 않음 */
+let ckText='', ckTimer=0;
 function renderCheck(){
-  const el=$('#p-settle'), R=rules();
-  el.innerHTML=`<div class="sp-main">
-    <div class="sec ck-sec"><div class="sec-head"><h2>받은 정산 카톡 검사</h2><button class="btn sm" type="button" data-ck-close>정산으로 돌아가기</button></div>
-      <p class="note">다른 직원에게 받은 정산 카톡을 그대로 붙여 넣으십시오. 이 기기의 정산 기준(제단 ${esc(String(R.altarFixed))}만원까지 · 유골함 본부장 ${esc(String(R.urnShare))}% · 관꽃장식 우리 ${esc(String(R.flowerPct))}%)으로 계산과 양식을 확인하고 바르게 고친 카톡을 만듭니다. 행사로는 저장하지 않습니다.</p>
-      <textarea class="text-out ck-in" id="ckIn" rows="12" placeholder="정산 카톡을 여기에 붙여 넣기" aria-label="받은 정산 카톡">${esc(ckText)}</textarea>
-      <div class="row"><button class="btn primary" type="button" id="ckRun">검사하기</button><button class="btn" type="button" id="ckClear">삭제</button></div>
+  const el=$('#p-check'), R=rules(); if(!el) return;
+  el.innerHTML=`<header class="pg-head"><div class="pg-h"><h1 class="pg-title">정산 카톡 검사</h1>
+      <p class="pg-sub"><span>받은 정산 카톡을 붙여 넣으면 정산 규칙대로 다시 계산합니다<span class="pg-hint"> · 행사로는 저장하지 않습니다</span></span></p></div></header>
+    <div class="ck-grid"><div class="ck-main">
+      <div class="sec ck-sec"><div class="sec-head"><h2><label for="ckIn">받은 정산 카톡</label></h2></div>
+        <textarea class="text-out ck-in" id="ckIn" rows="12" placeholder="정산 카톡을 여기에 붙여 넣기" enterkeyhint="done">${esc(ckText)}</textarea>
+        <div class="row ck-acts"><button class="btn primary" type="button" id="ckRun">검사하기</button><button class="btn" type="button" id="ckPaste">복사한 글 붙여넣기</button><button class="btn" type="button" id="ckClear">삭제</button></div>
+        <p class="note">이 기기의 정산 기준(제단 ${esc(String(R.altarFixed))}만원까지 · 유골함 본부장 ${esc(String(R.urnShare))}% · 관꽃장식 우리 ${esc(String(R.flowerPct))}%)으로 계산과 양식을 확인하고, 바르게 고친 카톡을 만듭니다.</p>
+      </div>
+      <div class="sec ck-res" id="ckRes" hidden aria-live="polite"></div>
     </div>
-    <div class="sec ck-res" id="ckRes" hidden aria-live="polite"></div>
-  </div>
-  <div class="sp-side"><div class="out" id="ckOutBox" hidden><div class="out-head"><h2>고친 정산 카톡<small>규칙대로 다시 쓴 것</small></h2><button class="btn primary" type="button" id="ckCopy">복사</button></div>
-    <textarea class="text-out" id="ckOut" rows="20" aria-label="고친 정산 카톡" readonly></textarea></div></div>`;
+    <div class="ck-side"><div class="out" id="ckOutBox" hidden><div class="out-head"><h2>고친 정산 카톡<small>규칙대로 다시 쓴 것</small></h2><button class="btn primary" type="button" id="ckCopy">복사</button></div>
+      <textarea class="text-out" id="ckOut" rows="20" aria-label="고친 정산 카톡" readonly></textarea></div></div></div>`;
   if(ckText.trim()) runCheck(false);
 }
 function runCheck(scroll){
@@ -8023,25 +8104,198 @@ function runCheck(scroll){
   if(scroll) res.scrollIntoView({behavior:reduceMotion()?'auto':'smooth',block:'start'});
 }
 document.addEventListener('click',e=>{
-  const t=e.target.closest&&e.target.closest('[data-ck-open],[data-ck-close],#ckRun,#ckClear,#ckCopy'); if(!t) return;
-  if(t.hasAttribute('data-ck-open')){ openCheck(); return; }
-  if(t.hasAttribute('data-ck-close')){ ckOn=false; renderSettle(); window.scrollTo(0,0); return; }
+  const t=e.target.closest&&e.target.closest('#ckRun,#ckClear,#ckCopy,#ckPaste'); if(!t) return;
   if(t.id==='ckRun'){ ckText=$('#ckIn').value; runCheck(true); return; }
+  if(t.id==='ckPaste'){ const go=v=>{ v=String(v||''); if(!v.trim()){ toast('복사한 글이 없습니다. 칸을 길게 눌러 붙여 넣으십시오'); $('#ckIn').focus(); return; } ckText=v; $('#ckIn').value=v; runCheck(true); };
+    if(navigator.clipboard&&navigator.clipboard.readText) navigator.clipboard.readText().then(go,()=>{ toast('칸을 길게 눌러 붙여 넣으십시오'); $('#ckIn').focus(); }); else { toast('칸을 길게 눌러 붙여 넣으십시오'); $('#ckIn').focus(); } return; }
   if(t.id==='ckClear'){ ckText=''; $('#ckIn').value=''; runCheck(false); $('#ckIn').focus(); return; }
   if(t.id==='ckCopy') copyFrom($('#ckOut'),'고친 정산 카톡을 복사했습니다');
 });
 document.addEventListener('input',e=>{ if(e.target.id!=='ckIn') return; ckText=e.target.value; clearTimeout(ckTimer); ckTimer=setTimeout(()=>runCheck(false),450); });
+/* ---------- 파트원 행사 (2026.12.03 사용자 「파트원들 어플 입력한 거 파트장들이 볼 수 있게 열어 줘」 → 시안 1안 · 「내 행사랑 파트원들 행사랑 섞이면 안 되니까」) ----------
+   파트장만. 여는 곳: 첫 화면 큰 버튼 · 왼쪽 메뉴 파트 · 자료 「파트원 행사」 · 파트 현황에서 이름(#team:직원:달).
+   서버 dw_staff_list(이름 · 직급 · 파트) + dw_member_records(파트, 달) → 그 달 파트원 행사 · 봉투 · 설정 (1~4파트 파트원 모두, 파트장 · 총괄실장 · 제명 · 파트 없는 직원은 빠짐).
+   받은 기록은 TM(메모리)에만 — 내 행사 기록(db)에 넣지 않고, 이 기기 저장(funeral-band-v2) · 내 계정 올리기도 안 함. 보기 · 복사만(칸은 모두 readonly).
+   행사 이름 · 정산 상태 · 양식 · 정산 카톡 · 수당은 그 파트원의 설정(업체 양식 · 정산 기준 · 내 정보)으로 계산: tmWith(사람, fn) 이 잠깐 db 를 그 사람 것으로 바꿔
+   계산하고 바로 되돌림(동기 코드라 그 사이 다른 일이 끼지 않음). 그동안 window.__tmView 로 save() · store.set 을 막음 */
+const TM={month:'',part:'',q:'',pick:'',open:{},data:{},busy:{},err:'',errM:'',view:'input',key:''};
+const TM_VIEWS=[['input','행사 입력'],['out','양식'],['settle','정산 카톡'],['env','봉투'],['comm','수당']];
+const TM_TONES=['t-blue','t-mint','t-amber','t-purple','t-slate'];
+const TM_CHEV=d=>`<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${d<0?'M15 18l-6-6 6-6':'M9 18l6-6-6-6'}"/></svg>`;
+function tmMonth(){ if(!MONTH_OK(TM.month||'')) TM.month=seoulToday().slice(0,7); return TM.month; }
+function tmShift(m,d){ const [y,mo]=m.split('-').map(Number); return new Date(Date.UTC(y,mo-1+d,1)).toISOString().slice(0,7); }
+function tmWhy(w){ return {offline:'인터넷이 연결되어 있지 않습니다. 연결되면 다시 받으십시오.',noserver:'서버 준비가 아직 되지 않았습니다. 관리자에게 서버 준비 글 실행을 요청하십시오.',
+  login:'로그인을 확인하는 중입니다. 잠시 뒤 다시 받으십시오.',denied:'파트장만 볼 수 있습니다.'}[w]||'불러오지 못했습니다. 잠시 뒤 다시 받으십시오.'; }
+async function tmLoad(month,force){
+  const have=TM.data[month]; if(!force&&have&&Date.now()-have.at<120000) return have;
+  if(TM.busy[month]) return TM.busy[month];
+  TM.busy[month]=(async()=>{
+    if(!window.dwAcct||!window.dwAcct.rpc||!window.dwAcct.user()) throw {why:'login'};
+    if(navigator.onLine===false) throw {why:'offline'};
+    const sl=await window.dwAcct.rpc('dw_staff_list');
+    if(!sl||!sl.ok) throw {why:(sl&&sl.why)==='denied'?'denied':'net'};
+    const parts=Array.isArray(sl.parts)?sl.parts:[], ppl=(Array.isArray(sl.people)?sl.people:[]).filter(p=>p&&!p.leader&&!p.chief&&!p.left&&!p.me), by={};
+    ppl.forEach(p=>{ if(!p.part_id) return; by[p.user_id]={uid:p.user_id,name:String(p.name||'').trim()||String(p.login_id||'').trim()||'이름 없음',rank:String(p.rank||'').trim(),part:String(p.part||'').trim(),partId:p.part_id,cases:[],envs:[],set:{}}; });
+    const cl=await window.dwAcct.client();
+    for(const t of parts){ if(!Object.values(by).some(x=>x.partId===t.id)) continue;
+      for(let from=0;;from+=500){
+        const {data,error}=await cl.rpc('dw_member_records',{p_part:t.id,p_month:month}).range(from,from+499);
+        if(error){ const m=String(error.message||'')+' '+String(error.code||''); throw {why:/PGRST202|could not find the function|schema cache|does not exist/i.test(m)?'noserver':'net'}; }
+        (data||[]).forEach(r=>{ const b=by[r.owner]; if(!b||!r.rdata||typeof r.rdata!=='object') return;
+          if(r.rkind==='case') b.cases.push(r.rdata); else if(r.rkind==='env') b.envs.push(r.rdata); else if(r.rkind==='state') b.set=r.rdata; });
+        if(!data||data.length<500) break; } }
+    const people=Object.values(by).map((P,i)=>{ P.cases=P.cases.filter(x=>x&&x.id); P.mon=P.cases.filter(x=>caseMonth(x)===month); return P; })
+      .sort((a,b)=>a.part.localeCompare(b.part,'ko',{numeric:true})||a.name.localeCompare(b.name,'ko'));
+    people.forEach((P,i)=>{ P.tone=TM_TONES[i%TM_TONES.length]; });
+    return TM.data[month]={at:Date.now(),month,people,noPart:ppl.filter(p=>!p.part_id).length};
+  })();
+  try{ return await TM.busy[month]; } finally{ delete TM.busy[month]; }
+}
+function tmFetch(m,force){
+  TM.err=''; TM.errM='';
+  tmLoad(m,force).then(()=>{ if(db.tab==='team'&&tmMonth()===m) renderTeam(); },e=>{ TM.err=(e&&e.why)||'net'; TM.errM=m; if(db.tab==='team'&&tmMonth()===m) renderTeam(); });
+}
+/* 그 파트원의 기록 · 설정으로 만든 계산용 db (내 db 와 따로 — 업체 양식 · 선택 목록 · 정산 기준이 없으면 내 것을 복사해 씀) */
+function tmDb(P){
+  if(P.db) return P.db;
+  const st=(P.set&&typeof P.set==='object')?P.set:{}, cl=v=>JSON.parse(JSON.stringify(v==null?null:v));
+  const me0=cl(st.me&&typeof st.me==='object'?st.me:{})||{}; if(!String(me0.name||'').trim()) me0.name=P.name; if(!String(me0.rank||'').trim()) me0.rank=P.rank;
+  const d={cases:P.cases, envelopes:P.envs, envelopeSkipped:Array.isArray(st.envelopeSkipped)?st.envelopeSkipped.slice():[],
+    companies:cl(Array.isArray(st.companies)&&st.companies.length?st.companies:db.companies),
+    lists:Object.assign(cl(DEFAULT_LISTS),cl(st.lists&&typeof st.lists==='object'?st.lists:(db.lists||{}))),
+    crems:cl(Array.isArray(st.crems)?st.crems:(db.crems||[])), settleRules:cl(st.settleRules&&typeof st.settleRules==='object'?st.settleRules:rules()), me:me0,
+    dispatchTpl:st.dispatchTpl||db.dispatchTpl, offTpl:st.offTpl||db.offTpl, helpTpl:st.helpTpl||db.helpTpl, tab:'team', cur:null};
+  if(!d.companies.some(x=>x&&x.id===ETC)) d.companies.push(cl(db.companies.find(x=>x.id===ETC)));
+  return P.db=d;
+}
+function tmWith(P,fn,c){
+  if(!P) return null; const keep=db;
+  window.__tmView=true; db=tmDb(P); if(c) db.cur=c.id;
+  try{ return fn(); }catch(e){ try{ console.error(e); }catch(x){} return null; }
+  finally{ db=keep; window.__tmView=false; }
+}
+function tmRows(P){ return tmWith(P,()=>{ const used=carryUse(); return byCaseNo(P.mon).map(c=>({c,st:settleStatus(c,used),t:caseTitle(c,true),s:caseSub(c),no:caseNoKey(c)})); })||[]; }
+const tmWho=P=>[P.name,P.rank].filter(Boolean).join(' ');
+function tmPage(m,D){
+  const ppl=D?D.people:[], parts=[...new Set(ppl.map(P=>P.part).filter(Boolean))];
+  if(TM.part&&!parts.includes(TM.part)) TM.part='';
+  const q=String(TM.q||'').toLowerCase().replace(/\s+/g,''), hay=(...a)=>a.join(' ').toLowerCase().replace(/\s+/g,'');
+  const list=ppl.filter(P=>!TM.part||P.part===TM.part).map(P=>{ const all=tmRows(P), who=hay(P.name,P.rank,P.part);
+    const rows=!q||who.includes(q)?all:all.filter(r=>hay(r.t,r.s,(r.c.f||{}).chief||'',(r.c.f||{}).place||'',(r.c.f||{}).name||'').includes(q));
+    return {P,all,rows}; }).filter(x=>!q||x.rows.length||hay(x.P.name,x.P.rank).includes(q));
+  const n=list.reduce((a,x)=>a+x.all.length,0);
+  let h=`<header class="pg-head"><div class="pg-h"><h1 class="pg-title">파트원 행사${D?`<span class="pg-count num">${n}건</span>`:''}</h1>
+      <p class="pg-sub"><span>파트원이 앱에 입력한 행사<span class="pg-hint"> · 보기만 할 수 있습니다 · 내 행사 기록과 따로 보관됩니다</span></span></p></div></header>
+    <div class="tm-bar"><div class="tm-mon" role="group" aria-label="달 고르기"><button class="icon-btn" type="button" data-tm-shift="-1" aria-label="이전 달">${TM_CHEV(-1)}</button><b class="num">${esc(monthLabel(m))}</b><button class="icon-btn" type="button" data-tm-shift="1" aria-label="다음 달">${TM_CHEV(1)}</button></div>
+      <div class="tm-parts" role="group" aria-label="파트 고르기">${['',...parts].map(p=>`<button type="button" class="tm-chip" data-tm-part="${esc(p)}" aria-pressed="${TM.part===p}">${esc(p||'전체')}</button>`).join('')}</div>
+      <label class="pg-search tm-q"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input class="input" id="tmQ" type="search" value="${esc(TM.q)}" placeholder="직원 · 고인 · 장소 검색" aria-label="파트원 행사 검색" enterkeyhint="search"></label></div>`;
+  if(!D){ h+=TM.err&&TM.errM===m?`<section class="pg-list pg-empty"><p>${esc(tmWhy(TM.err))}</p><button class="btn" type="button" data-tm-reload>다시 받기</button></section>`
+      :`<section class="pg-list pg-empty" aria-busy="true"><p>파트원 행사를 불러오는 중입니다…</p></section>`; return h; }
+  if(!ppl.length) h+=`<section class="pg-list pg-empty"><p>파트에 들어간 직원이 없습니다. 설정 → 직원 명단에서 직원마다 파트(1~4파트)를 정하면 여기에 보입니다.</p></section>`;
+  else if(!list.length) h+=`<section class="pg-list pg-empty"><p>조건에 맞는 파트원 행사가 없습니다.</p><button class="btn" type="button" data-tm-all>모든 파트원 보기</button></section>`;
+  else h+=`<div class="tm-list">${list.map(({P,all,rows})=>{
+      const nOpen=all.filter(r=>r.st.k==='open'||r.st.k==='changed').length, nMin=all.filter(r=>r.st.k==='minus').length;
+      const sub=[P.part,all.length?`행사 ${all.length}건`:'이번 달 행사 없음',nOpen&&`정산 대기 ${nOpen}건`,nMin&&`차감 대기 ${nMin}건`].filter(Boolean).join(' · ');
+      const on=rows.length>0&&(q?true:TM.open[P.uid]!=null?!!TM.open[P.uid]:true);
+      return `<section class="tm-p dsh-card" aria-label="${esc(tmWho(P))}"><button type="button" class="tm-ph" data-tm-p="${esc(P.uid)}" aria-expanded="${on}"${rows.length?'':' disabled'}><span class="tm-av ${P.tone}" aria-hidden="true">${esc(P.name.slice(0,1))}</span><span class="tm-pt"><b>${esc(tmWho(P))}</b><small>${esc(sub)}</small></span>${rows.length?'<svg class="ui-icon tm-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>':''}</button>`
+        +(on?`<div class="tm-rows">${rows.map(r=>`<button type="button" class="tm-row" data-tm-case="${esc(P.uid)}|${esc(r.c.id)}" data-key="tm:${esc(P.uid)}:${esc(r.c.id)}" aria-haspopup="dialog"><span class="tm-no num" aria-hidden="true">${esc(r.no||'·')}</span><span class="tm-rt"><b>${esc(r.t)}</b><small>${esc(r.s||'정보 입력 전')}</small></span>${lvBadge(r.st)}</button>`).join('')}</div>`:'')+'</section>'; }).join('')}</div>`;
+  if(D.noPart) h+=`<p class="tm-note">파트가 정해지지 않은 직원 ${D.noPart}명은 보이지 않습니다. 설정 → 직원 명단에서 파트를 정하십시오.</p>`;
+  h+=`<p class="tm-note">${esc(monthLabel(m))} 행사(접수한 달 기준) · ${D?`${new Date(D.at).getHours()}:${pad(new Date(D.at).getMinutes())}에 받음`:''} <button class="btn link" type="button" data-tm-reload>새로 받기</button></p>`;
+  return h;
+}
+function renderTeam(){
+  const el=$('#p-team'); if(!el) return; const m=tmMonth(), D=TM.data[m];
+  if((!D||Date.now()-D.at>=120000)&&!TM.busy[m]&&TM.errM!==m) tmFetch(m,false);
+  const ae=document.activeElement, hadQ=ae&&ae.id==='tmQ';
+  el.innerHTML=tmPage(m,D);
+  if(hadQ){ const q=$('#tmQ'); if(q){ q.focus(); q.setSelectionRange(q.value.length,q.value.length); } }
+  if(TM.pick&&D){ const u=TM.pick; TM.pick=''; const b=el.querySelector(`[data-tm-p="${CSS.escape(u)}"]`); if(b){ TM.open[u]=true; if(b.getAttribute('aria-expanded')!=='true'){ el.innerHTML=tmPage(m,D); } const b2=el.querySelector(`[data-tm-p="${CSS.escape(u)}"]`); if(b2) b2.scrollIntoView({block:'start'}); } }
+  tmDrawerSync(); tmMark();
+}
+function tmMark(){ const k=window.dwDrawer&&window.dwDrawer.isOpen()?window.dwDrawer.key():'';
+  document.querySelectorAll('#p-team .tm-row[data-key]').forEach(r=>{ const on=!!k&&r.dataset.key===k; r.classList.toggle('on',on); if(on) r.setAttribute('aria-current','true'); else r.removeAttribute('aria-current'); }); }
+document.addEventListener('dw-drawer',e=>{ if(/^tm:/.test(String((e.detail||{}).key||''))) tmMark(); });
+function tmFind(uid,cid){ const D=TM.data[tmMonth()], P=D&&D.people.find(x=>x.uid===uid), c=P&&P.cases.find(x=>x.id===cid); return {P,c}; }
+/* 서랍(상세): 행사 입력 · 양식 · 정산 카톡 · 봉투 · 수당 — 모두 보기만 · 복사 */
+function tmTA(id,t,label){ const L=String(t||'').split('\n').length; return `<textarea class="text-out tm-out" id="${id}" rows="${Math.min(22,Math.max(4,L+1))}" readonly aria-label="${esc(label)}">${esc(t||'')}</textarea>`; }
+function tmCopyBox(id,title,t,sub){ return `<section class="lvd-sec"><div class="tm-oh"><h3>${esc(title)}${sub?`<small>${esc(sub)}</small>`:''}</h3>${t?`<button class="btn sm" type="button" data-tm-copy="${id}">복사</button>`:''}</div>${t?tmTA(id,t,title):'<p class="lvd-note">내용이 없습니다.</p>'}</section>`; }
+function tmInputHtml(c){
+  const f=c.f||{}, lab=l=>String(l).replace(/\s*\([^)]*\)\s*$/,'').trim();
+  const val=F=>{ let v=f[F.k]; if(v==null) return ''; v=String(v).trim(); if(!v) return '';
+    if(F.t==='datetime-local'||/^\d{4}-\d{2}-\d{2}T\d/.test(v)){ const p=parseDT(v); return p?`${p.mo}월 ${pad(p.d)}일${p.h==null?'':` ${pad(p.h)}:${pad(p.mi)}`}`:v; }
+    if(F.t==='money') return money(v)||v;
+    if((F.t==='num'||F.t==='cnt')&&typeof F.o==='string'&&/^\d+(\.\d+)?$/.test(v)) return v+F.o;
+    return v; };
+  const dl=rows=>`<dl class="lvd-dl">${rows.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v).replace(/\n/g,'<br>')}</dd></div>`).join('')}</dl>`;
+  const out=[], none={helperNone:'도우미',mournNone:'상복',vehNone:'장의차량'};
+  SECTIONS.forEach(sec=>{ let rows=[];
+    (sec.rows||[]).forEach(r=>r.forEach(F=>{ const v=val(F); if(v) rows.push([lab(F.l),v]); }));
+    if(sec.key==='sched') rows.unshift(['업체',[caseCoName(c),String(f.company||'').trim()].filter(Boolean).join(' · ')]);
+    if(sec.key==='prov'){ Object.entries(none).forEach(([k,l])=>{ if(f[k]) rows.push([l,'미사용']); }); const it=(c.items||[]).filter(x=>x&&x.on!==false&&String(x.text||'').trim()).map(x=>String(x.text).trim()); if(it.length) rows.push(['제공 항목',it.join('\n')]); }
+    if(sec.key==='mgr'){ const m=mgrRows(c).map(x=>x.line); if(m.length) rows=[['시간대',m.join('\n')]]; }
+    if(sec.key==='deduct'){ const d=dedTexts(c); if(d.length) rows=[['항목',d.join('\n')]]; }
+    if(sec.key==='crem'){ const v=isBurial(f)?hagwanStr(f):cremStr(f); if(String(v||'').trim()) rows=[[isBurial(f)?'하관':'화장',String(v).trim()]]; }
+    if(rows.length) out.push([sec.t,rows]); });
+  return out.map(([t,rows])=>`<section class="lvd-sec"><h3>${esc(t)}</h3>${dl(rows)}</section>`).join('');
+}
+function tmDrawerData(P,c){
+  const v=TM_VIEWS.some(x=>x[0]===TM.view)?TM.view:'input';
+  const r=tmWith(P,()=>{
+    const st=settleStatus(c,carryUse()), title=caseTitle(c); let body='';
+    if(v==='input') body=tmInputHtml(c);
+    else if(v==='out'){ const co=coById(c.companyId), sp=splitBand(bandOut(c));
+      body=activeReports(co).map((x,i)=>tmCopyBox('tmRep'+i,x.name,reportFill(x.body,c),`${caseCoName(c)} 보고`)).join('')
+        +(sp.prov?tmCopyBox('tmBand','밴드 일정',sp.sched)+tmCopyBox('tmProv','제공내역',sp.prov):tmCopyBox('tmBand','밴드',bandOut(c))); }
+    else if(v==='settle'){ if(!envelopeHasSettlement(c)) body='<section class="lvd-sec"><p class="lvd-note">아직 정산을 입력하지 않은 행사입니다.</p></section>';
+      else { const w=settleCalc(c).sendWon; body=`<section class="lvd-sec"><div class="lvd-money${w<0?' minus':''}"><span>보내는금액</span><b class="num">${w<0?'− ':''}${esc(wonStr(Math.abs(w))||'0원')}</b></div></section>`+tmCopyBox('tmSettle','정산 카톡',settleText(c)); } }
+    else if(v==='env'){ const rec=db.envelopes.find(x=>x&&x.sourceCaseId===c.id);
+      if(!rec) body='<section class="lvd-sec"><p class="lvd-note">이 행사의 봉투 기록이 없습니다.</p></section>';
+      else { const ev=envelopeValues(rec); body=`<section class="lvd-sec"><dl class="lvd-dl"><div><dt>본부장 봉투</dt><dd class="num">${esc(wonStr(ev.part)||'0원')}</dd></div><div><dt>실장 봉투</dt><dd class="num">${esc(wonStr(ev.manager)||'0원')}</dd></div></dl></section>`
+        +tmCopyBox('tmEnvP','본부장 봉투',envelopeText(rec,'part'))+tmCopyBox('tmEnvM','실장 봉투',envelopeText(rec,'manager')); } }
+    else body=tmCopyBox('tmComm','수당 정산',commText(c));
+    return {st,title,body};
+  },c)||{st:{k:'none',t:''},title:'행사',body:'<section class="lvd-sec"><p class="lvd-note">이 행사를 보여 주지 못했습니다.</p></section>'};
+  const tabs=`<div class="tm-tabs" role="tablist" aria-label="보기 고르기">${TM_VIEWS.map(([k,l])=>`<button type="button" role="tab" data-tmv="${k}" aria-selected="${k===v}">${esc(l)}</button>`).join('')}</div>`;
+  const who=`<p class="tm-who"><span class="tm-av sm ${P.tone||'t-blue'}" aria-hidden="true">${esc(P.name.slice(0,1))}</span><span><b>${esc(tmWho(P))}</b> · ${esc(P.part)} · 보기만</span>${c.updated?`<small>${esc(sentDay(new Date(Number(c.updated)).toISOString()))} 저장</small>`:''}</p>`;
+  return {key:`tm:${P.uid}:${c.id}`, title:r.title, sub:lvBadge(r.st)+'<span class="lv-st st-none">보기만</span>', back:'목록',
+    body:`<div class="tm-dr">${who}${tabs}${r.body}<p class="lvd-note">고치기는 ${esc(P.name)}님 본인만 할 수 있습니다. 여기 내용은 내 행사 기록에 들어가지 않습니다.</p></div>`,
+    foot:`<span class="dwdr-sp"></span><button class="btn" type="button" data-tm-close>닫기</button>`};
+}
+function tmOpen(uid,cid,from){
+  const D=window.dwDrawer, {P,c}=tmFind(uid,cid); if(!D||!P||!c) return;
+  const d=tmDrawerData(P,c); TM.key=d.key;
+  if(D.isOpen()&&D.key()===d.key) D.update(d); else D.open(Object.assign(d,{from:from||document.activeElement}));
+  tmMark();
+}
+function tmDrawerSync(){
+  const D=window.dwDrawer; if(!D||!D.isOpen()) return; const k=D.key(); if(!/^tm:/.test(k)) return;
+  const [,uid,cid]=k.split(':'), {P,c}=tmFind(uid,cid);
+  if(db.tab!=='team'||!P||!c){ D.close(); return; }
+  D.update(tmDrawerData(P,c));
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest&&e.target.closest('[data-tm-shift],[data-tm-part],[data-tm-p],[data-tm-case],[data-tm-reload],[data-tm-all],[data-tmv],[data-tm-copy],[data-tm-close]'); if(!t) return;
+  if(!t.closest('#p-team')&&!(window.dwDrawer&&/^tm:/.test(window.dwDrawer.key()||''))) return;
+  if(t.dataset.tmShift){ TM.month=tmShift(tmMonth(),Number(t.dataset.tmShift)); TM.errM=''; renderTeam(); return; }
+  if(t.hasAttribute('data-tm-part')){ TM.part=t.dataset.tmPart; renderTeam(); return; }
+  if(t.dataset.tmP){ TM.open[t.dataset.tmP]=t.getAttribute('aria-expanded')!=='true'; renderTeam(); return; }
+  if(t.dataset.tmCase){ const [u,c]=t.dataset.tmCase.split('|'); tmOpen(u,c,t); return; }
+  if(t.hasAttribute('data-tm-reload')){ TM.errM=''; tmFetch(tmMonth(),true); renderTeam(); return; }
+  if(t.hasAttribute('data-tm-all')){ TM.part=''; TM.q=''; renderTeam(); return; }
+  if(t.dataset.tmv){ TM.view=t.dataset.tmv; const [,u,c]=(window.dwDrawer.key()||'').split(':'); tmOpen(u,c); const b=document.querySelector(`#dwDr [data-tmv="${CSS.escape(TM.view)}"]`); if(b) b.focus({preventScroll:true}); return; }
+  if(t.dataset.tmCopy){ const el=document.getElementById(t.dataset.tmCopy); if(el) copyFrom(el,'복사했습니다'); return; }
+  if(t.hasAttribute('data-tm-close')){ window.dwDrawer.close(); return; }
+});
+document.addEventListener('input',e=>{ if(e.target.id!=='tmQ') return; TM.q=e.target.value; clearTimeout(renderTeam._q); renderTeam._q=setTimeout(()=>{ if(db.tab==='team') renderTeam(); },200); });
 function renderSettle(){
   goiNormCur(); const c=curCase(), el=$('#p-settle');
   el.classList.remove('wz-on','wz-end');
-  el.classList.toggle('ck-on',ckOn);
-  if(ckOn){ renderCheck(); return; }
-  if(!c){ el.innerHTML=`<div class="sec quick-start"><div class="sec-head"><h2>정산 시작</h2></div><p class="note">행사 입력 없이도 정산 카톡과 봉투를 바로 만들 수 있습니다. 행사번호 · 장소 · 발인일부터 하나씩 물어봅니다.</p><div class="row"><button class="btn primary" type="button" data-quick-settle>정산만 바로 시작</button><button class="btn" type="button" data-go-input>행사 입력으로</button><button class="btn" type="button" data-ck-open>받은 정산 카톡 검사</button></div></div>`; return; }
+  if(!c){ el.innerHTML=`<div class="sec quick-start"><div class="sec-head"><h2>정산 시작</h2></div><p class="note">행사 입력 없이도 정산 카톡과 봉투를 바로 만들 수 있습니다. 행사번호 · 장소 · 발인일부터 하나씩 물어봅니다.</p><div class="row"><button class="btn primary" type="button" data-quick-settle>정산만 바로 시작</button><button class="btn" type="button" data-go-input>행사 입력으로</button></div></div>`; return; }
   const s=S(c), f=c.f; if(!s.minus) s.minus=[]; if(!s.flowerSalePay) s.flowerSalePay='현금';
   const wiz=settleMode==='wizard';
   if(c.closed&&wiz) wzPos.set(c.id,'done');   /* 종결한 행사 = 확인 화면만 (보기 · 복사) */
   el.classList.toggle('wz-on',wiz);
-  const main=wiz?wzFrame(c):`<div class="sm-switch settle-wide"><span>한 화면에 모두 보는 중</span><div class="sm-btns"><button class="btn sm" type="button" data-ck-open>받은 카톡 검사</button><button class="btn sm" type="button" data-wz-end>확인 화면</button><button class="btn sm" type="button" data-wz-mode="wizard">한 단계씩 입력하기</button></div></div>
+  const main=wiz?wzFrame(c):`<div class="sm-switch settle-wide"><span>한 화면에 모두 보는 중</span><div class="sm-btns"><button class="btn sm" type="button" data-wz-end>확인 화면</button><button class="btn sm" type="button" data-wz-mode="wizard">한 단계씩 입력하기</button></div></div>
     <div class="settle-guide settle-wide"><b>숫자만 넣으면 만원</b> 단위로 들어갑니다.<br>칸 아래 실제 금액, 제목 옆 <b>+</b>/<b>−</b>는 보내는금액에 들어가는 몫입니다.</div>
     <div class="sec"><div class="sec-head"><h2>기본 정보</h2></div><div class="fields">${basicFields(c)}</div></div>
     ${GRP.map(st=>`<div class="sec${st.id==='def'?' settle-wide':''}" ${st.id==='def'?'id="defSec"':''}><div class="sec-head"><h2>${esc(st.t)}</h2>${sChip(st.chip)}</div><div class="fields">${stepBody(st.id,c,true)}</div></div>`).join('')}`;
@@ -8850,7 +9104,7 @@ function adminGo(v){   /* 설정 안에서 항목만 바꿈 (고치던 칸은 �
   window.scrollTo(0,0); }
 window.addEventListener('dw-role',()=>{ if(db.tab!=='admin') return; applyAdminView(); $('#abTitle').textContent=ADMIN_TITLES[db.adminView]; });
 const DUTY_TITLES={calendar:'일정 달력',report:'월간 현황',staff:'직원 관리',settings:'규칙 설정'};   /* 데이터 관리(백업 · 가져오기 · 엑셀 · 초기화)는 2026.11.11 없앰 */
-const TAB_TITLES={home:['','DW장례업무'],deliv:['배송','배송 기록'],list:['장례 행사','행사 목록'],input:['장례 행사','행사 입력'],out:['장례 행사','양식 · 복사'],sched:['장례 행사','행사 보고서'],poster:['장례 행사','장례일정표'],settle:['장례 행사','정산 · 수당'],envelopes:['월말 정산','봉투정리'],admin:['','설정']};
+const TAB_TITLES={home:['','DW장례업무'],deliv:['배송','배송 기록'],list:['장례 행사','행사 목록'],input:['장례 행사','행사 입력'],out:['장례 행사','양식 · 복사'],sched:['장례 행사','행사 보고서'],poster:['장례 행사','장례일정표'],settle:['장례 행사','정산 · 수당'],envelopes:['월말 정산','봉투정리'],admin:['','설정'],check:['정산','정산 카톡 검사'],team:['파트','파트원 행사']};
 /* ---------- 넓은 화면(태블릿 가로 · PC): 입력과 결과를 나란히 ---------- */
 const isSplit=()=>document.body.classList.contains('split');
 function applySplit(){
@@ -8870,7 +9124,8 @@ let outT=null;
 function liveOut(){ if(!isSplit()||db.tab!=='input') return; clearTimeout(outT); outT=setTimeout(()=>{ if(isSplit()&&db.tab==='input') renderOut(); },220); }
 function setTab(t,sub){
   if(t==='duty'&&window.dwDutyOk&&!window.dwDutyOk()){ t='list'; setTimeout(()=>toast('휴무 · 당직은 이기현 · 서영우만 볼 수 있습니다'),0); }   /* 2026.11.25 사용자 「휴무는 이기현, 서영우만 보이게」 */
-  { const dk=window.dwDrawer?window.dwDrawer.key():''; if(dk&&!((t==='list'&&/^(case|ho):/.test(dk))||(t==='envelopes'&&/^env/.test(dk))||(t==='deliv'&&dk.indexOf('dv:')===0))) window.dwDrawer.close(); }   /* 화면마다 서랍 — 행사 목록 case: · 봉투정리 env · 배송 기록 dv: (2026.11.13 · 11.14) */
+  if(t==='team'&&!isLeaderNow()){ t='home'; setTimeout(()=>toast('파트원 행사는 파트장만 볼 수 있습니다'),0); }
+  { const dk=window.dwDrawer?window.dwDrawer.key():''; if(dk&&!((t==='list'&&/^(case|ho):/.test(dk))||(t==='envelopes'&&/^env/.test(dk))||(t==='deliv'&&dk.indexOf('dv:')===0)||(t==='team'&&dk.indexOf('tm:')===0))) window.dwDrawer.close(); }   /* 화면마다 서랍 — 행사 목록 case: · 봉투정리 env · 배송 기록 dv: (2026.11.13 · 11.14) */
   if(t==='duty'){ db.dutyView=DUTY_TITLES[sub]?sub:DUTY_TITLES[db.dutyView]?db.dutyView:'calendar'; }
   if(t==='admin'){ db.adminView=adminViewFix(sub&&ADMIN_TITLES[sub]?sub:'hub'); }   /* 설정을 열면 설정 목록부터 */
   db.tab=t; save();
@@ -8878,7 +9133,7 @@ function setTab(t,sub){
   $('#abSub').textContent=s1; $('#abTitle').textContent=s2;
   document.querySelectorAll('.sidenav [data-go]').forEach(b=>b.classList.toggle('on', b.dataset.go===(t==='duty'?'duty:'+db.dutyView:t==='admin'?'admin:'+db.adminView:t)));
   ALL_TABS.forEach(k=>{ const el=$('#p-'+k); if(el) el.hidden=t!==k; });
-  if(!HOME_TABS.includes(t)){ const sc=secOf(t); if(!db.navLast||typeof db.navLast!=='object') db.navLast={}; db.navLast[sc.k]=t; }
+  if(!HOME_TABS.includes(t)&&!SOLO_TABS.includes(t)){ const sc=secOf(t); if(!db.navLast||typeof db.navLast!=='object') db.navLast={}; db.navLast[sc.k]=t; }
   if(window.dwHome) window.dwHome.at(HOME_TABS.includes(t)); else document.documentElement.classList.toggle('dw-at-home',HOME_TABS.includes(t)); document.body.dataset.mode=modeOfTab(t);
   if(t==='home') renderHome();
   tbPaint(t);
@@ -8892,6 +9147,8 @@ function setTab(t,sub){
   if(t==='sched') renderSched();
   if(t==='poster') renderPoster();
   if(t==='deliv') renderDeliv();
+  if(t==='check') renderCheck();
+  if(t==='team') renderTeam();
   if(window.dwHist) window.dwHist.push();   /* 휴대폰 뒤로 (화면을 옮겼을 때만 쌓임) */
   if(t==='admin'){ applyAdminView(); renderCompanies(); renderLists(); $('#rAltar').value=rules().altarFixed; $('#rUrn').value=rules().urnShare; $('#rFlower').value=rules().flowerPct; $('#rBurial').value=rules().burialFee; }
   checkSplit(); applySplit();
@@ -8918,7 +9175,8 @@ const TN_MAIN=NAV_SEC.flatMap(sc=>sc.tabs.map(x=>[x[0],x[1]]));
 const HOME_TABS=['home'];   /* 휴대폰 첫 화면 (2026.11.11 바둑판 3안 — 행사 · 서식 · 배송 한 장, 예전 배송 첫 화면 dhome 은 없앰) */
 const modeOfTab=t=>t==='deliv'?'deliv':'event';
 const ROOT_TABS=['home','list'];   /* 휴대폰 떠 있는 「+ 새 행사」가 보이는 화면 */
-const ALL_TABS=TN_MAIN.map(x=>x[0]).concat(HOME_TABS);
+const SOLO_TABS=['check','team'];   /* 정산 카톡 검사 · 파트원 행사 (2026.12.03) — 메뉴 줄 묶음(NAV_SEC)에는 안 넣고 첫 화면 큰 버튼 · 왼쪽 메뉴에서 엶 */
+const ALL_TABS=TN_MAIN.map(x=>x[0]).concat(HOME_TABS,SOLO_TABS);
 const secOf=t=>NAV_SEC.find(sc=>sc.tabs.some(x=>x[0]===t))||NAV_SEC[0];
 const NAV_IC={};
 document.querySelectorAll('#mobileNav [data-ui-go], .work-tabs [data-ui-go]').forEach(b=>{ const sv=b.querySelector('svg'); if(sv&&!NAV_IC[b.dataset.uiGo]) NAV_IC[b.dataset.uiGo]=sv.outerHTML; });
@@ -9031,6 +9289,7 @@ window.DW_SIDE_GO=k=>{
   if(k==='dnew'){ dvNew(); return true; }
   if(k==='deliv'){ DVF=''; DVQ=''; setTab('deliv'); return true; }
   if(k==='duty'){ setTab('duty'); return true; }
+  if(k==='check'||k==='team'){ setTab(k); return true; }
   if(k==='set'){ setTab('admin'); return true; }
   if(k==='board'){ goBoard(); return true; }
   if(k==='bstatus'||k==='bpeople'){ goBoard(k==='bstatus'?'status':'people'); return true; }
@@ -9182,6 +9441,10 @@ function renderHome(){
       <div class="dsh-bar-l num"><span>오늘 ${mm}월 ${dd}일</span><span>${mm}월 ${lastD}일 마감</span></div>
       ${banner}
     </section>`;
+  /* 정산 카톡 검사 · 파트원 행사 (2026.12.03 사용자 「정산카톡검사 보기 쉽게 홈화면쪽으로 · 파트원들 어플 입력한 거 파트장들이 볼 수 있게」 → 시안 1안: 요약 카드 바로 아래 큰 버튼, 파트원 행사는 파트장만) */
+  { const lead=isLeaderNow();
+    h+=`<div class="dsh-tools${lead?'':' one'}"><button type="button" class="dsh-tool dsh-press" data-hk="check"><span class="dsh-ti" aria-hidden="true">${HIC('kcheck')}</span><span class="dsh-tt"><b>정산 카톡 검사</b><small>받은 카톡 붙여 넣기</small></span></button>`
+      +(lead?`<button type="button" class="dsh-tool dsh-press" data-hk="team"><span class="dsh-ti" aria-hidden="true">${HIC('people')}</span><span class="dsh-tt"><b>파트원 행사</b><small>파트원이 입력한 행사 · 보기만</small></span></button>`:'')+'</div>'; }
   /* 진행 중인 행사 = 종결 안 했고 발인일이 아직 안 지난 행사 (발인이 가까운 순) — 누르면 그 행사의 다음 단계 */
   const prog=db.cases.filter(caseLive).sort((a,b)=>{ const da=String((a.f||{}).depart||'')||'9', dbb=String((b.f||{}).depart||'')||'9'; return da<dbb?-1:da>dbb?1:(b.updated||0)-(a.updated||0); });
   const allLink=`<button type="button" class="dsh-acc-more" data-hk="list">행사 목록 전체 보기${dshChev()}</button>`;
@@ -9329,7 +9592,8 @@ renderAll();
   if(h.startsWith('sec-')){ const sc=NAV_SEC.find(x=>x.k===h.slice(4)); if(sc){ const last=(db.navLast||{})[sc.k]; h=sc.tabs.some(x=>x[0]===last)?last:sc.tabs[0][0]; } }   /* 게시판 화면 아래 메뉴 「행사」 · 「정산」 → 그 묶음에서 마지막에 본 화면 */
   if(h==='fhub'||h==='more') h='home';   /* 예전 휴대폰 아래 탭 바 화면 (2026.11.25 왼쪽 메뉴로 바뀜) */
   if(['new','todo','dnew'].includes(h)){ try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} window.DW_SIDE_GO(h); return; }   /* 다른 화면 왼쪽 메뉴에서 온 주소 (새 행사 · 정산할 행사 · 새 배송) */
-  if(['home','list','input','out','sched','poster','deliv','settle','envelopes','duty','admin'].includes(h)){ try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} setTab(h); } })();
+  if(h.startsWith('team:')){ const [,u,m]=h.split(':'); try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} if(u) TM.pick=u; if(MONTH_OK(m||'')) TM.month=m; setTab('team'); return; }   /* 파트 현황에서 이름을 누르면 #team:직원:달 */
+  if(['home','list','input','out','sched','poster','deliv','settle','envelopes','duty','admin','check','team'].includes(h)){ try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} setTab(h); } })();
 /* 휴대폰 「뒤로」 (2026.11.01, 공통 dwHist — leader-gate-head.html): 화면 = db.tab(설정은 「admin:항목」), 홈 = 그 칸 첫 화면(휴대폰), 이 화면만의 창 = 시간 · 고르기 · 행사 고르기 · 배송 고르기 · 업체 고르기 · 메뉴 */
 window.DW_VIEW=()=>db.tab==='admin'?'admin:'+db.adminView:db.tab==='duty'?'duty:'+db.dutyView:db.tab;
 window.DW_GO=v=>{ const [t,sub]=String(v).split(':'); setTab(t,sub); };

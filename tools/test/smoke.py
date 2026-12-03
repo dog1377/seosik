@@ -7,6 +7,7 @@
 화면 캡처는 tools/test/out/ 에 저장 (저장소에 올리지 않음) → 눈으로 확인.
 하나라도 문제가 있으면 실패(종료 코드 1).
 """
+import json
 import os
 import pathlib
 import sys
@@ -268,6 +269,30 @@ def main():
                     if p.evaluate("document.getElementById('dvCremWrap').hidden || !!document.querySelector('[data-dv-car-add]')"):
                         problems.append(f'{tag}: 배송 화장장 칸이 안 보이거나 「차량 추가」가 두 번 됨')
                     p.evaluate("db.ships=[]; db.shipCur=null; save()")
+            # 정산 카톡 검사 · 파트원 행사 (2026.12.03 시안 1안): 첫 화면 큰 버튼 → 따로 화면. 파트원 행사는 보기만 · 내 행사 기록과 섞이지 않음
+            p.evaluate("setTab('home')"); p.wait_for_timeout(300)
+            if p.evaluate("[...document.querySelectorAll('#p-home .dsh-tool b')].map(x=>x.textContent).join(',')") != '정산 카톡 검사,파트원 행사':
+                problems.append(f'{tag}: 첫 화면 「정산 카톡 검사 · 파트원 행사」 버튼이 다름')
+            p.click('#p-home [data-hk="check"]'); p.wait_for_timeout(400)
+            p.fill('#ckIn', '창원한마음\n수금 : 389만원(카드)\n제단 : 30만원(30만원)\n유골함 : 42만원(84만원)수금(120만원)(카드)\n유골함원가 : 36만원\n이승구실장 : -42만원\n보내는금액 : -12만원')
+            p.click('#ckRun'); p.wait_for_timeout(500); look(p, f'funeral_check_{tag}')
+            if p.evaluate("[db.tab, (document.querySelector('#ckRes .ck-total b')||{}).textContent||'', getComputedStyle(document.querySelector('.wrap>.top')).display]") != ['check', '-180,000원', 'none']:
+                problems.append(f'{tag}: 정산 카톡 검사 화면이 다름 (행사 상자 없이 -180,000원)')
+            mine = p.evaluate("JSON.stringify([db.cases.map(c=>c.id).sort(), JSON.parse(localStorage.getItem('funeral-band-v2')).cases.map(c=>c.id).sort()])")
+            p.evaluate("TM.month='2026-10'; setTab('team')"); p.wait_for_timeout(1500); look(p, f'funeral_team_{tag}')
+            got = p.evaluate("[db.tab, (document.getElementById('p-team').textContent.match(/김철수/g)||[]).length>0, document.querySelectorAll('#p-team .tm-row').length]")
+            if got[:2] != ['team', True] or got[2] < 2:
+                problems.append(f'{tag}: 파트원 행사에 김철수 행사가 안 보임 {got}')
+            if got[2]:
+                p.locator('#p-team .tm-row').first.click(); p.wait_for_timeout(400)
+                p.click('#dwDr [data-tmv="settle"]'); p.wait_for_timeout(300); look(p, f'funeral_team_drawer_{tag}')
+                if not p.evaluate("window.dwDrawer.key().startsWith('tm:') && (document.getElementById('tmSettle')||{}).readOnly && /보내는금액 :/.test(document.getElementById('tmSettle').value)"):
+                    problems.append(f'{tag}: 파트원 행사 상세 「정산 카톡」이 안 나옴 (보기만)')
+                p.evaluate("window.dwDrawer.close()"); p.wait_for_timeout(250)
+            after = p.evaluate("JSON.stringify([db.cases.map(c=>c.id).sort(), JSON.parse(localStorage.getItem('funeral-band-v2')).cases.map(c=>c.id).sort()])")
+            theirs = p.evaluate("JSON.stringify(Object.values(TM.data).flatMap(d=>d.people.flatMap(P=>P.cases.map(c=>c.id))))")
+            if after != mine or any(i in after for i in json.loads(theirs)) or p.evaluate('window.__tmView'):
+                problems.append(f'{tag}: 파트원 행사를 본 뒤 내 행사 기록이 바뀜 (섞임)')
             # 회사 서류
             p.goto(BASE + 'forms/admin.html'); p.wait_for_function("typeof showTab==='function'", timeout=15000)
             for t in ['docs', 'staff', 'settings']:
@@ -288,6 +313,8 @@ def main():
                     problems.append(f'member {tag}: 휴대폰에서 앱을 열었는데 첫 화면이 아님')
                 elif p.evaluate("[...document.querySelectorAll('#p-home .dsh-acc-h b')].map(x=>x.textContent).join(' ')") != '진행 중인 행사 정산 남음 자주 쓰는 기능 파트 · 자료':
                     problems.append(f'member {tag}: 직원 첫 화면에 서식 묶음이 보이거나 묶음이 다름')
+                if p.evaluate("[...document.querySelectorAll('#p-home .dsh-tool b')].map(x=>x.textContent).join(',')") != '정산 카톡 검사':   # 파트원 행사는 파트장만 (2026.12.03)
+                    problems.append(f'member {tag}: 직원 첫 화면 큰 버튼이 다름 (정산 카톡 검사만)')
                 p.evaluate("setTab('admin')"); look(p, f'member_settings_{tag}')
                 if p.evaluate("[...document.querySelectorAll('#setHub [data-dws]')].map(b=>b.dataset.dws).filter(k=>k.startsWith('ev-')||k.startsWith('fm-')||k.startsWith('co-')).join(',')") != 'ev-rules,ev-lists,ev-keep':
                     problems.append(f'member {tag}: 직원 설정 목록에 파트장 설정이 보임')

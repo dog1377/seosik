@@ -460,7 +460,6 @@ p{text-wrap:pretty}
 .ms-nav{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:4px}
 .ms-nav b{display:block;text-align:center;font-family:var(--font-display);font-size:18px}
 .ms-nav span{display:block;text-align:center;font-size:13px;color:var(--muted)}
-.ms-ro{margin:0;font-size:13px;color:var(--muted)}
 .ms-list{display:grid;gap:10px}
 .ms-item{display:grid;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px 14px;min-width:0}
 .ms-item>b{font-size:15.5px;line-height:1.45;overflow-wrap:anywhere}
@@ -898,15 +897,6 @@ p{text-wrap:pretty}
   <div class="screen-actions"><div class="inner"><button class="btn primary" type="button" id="deSave">올리기</button></div></div>
 </div>
 
-<!-- ===== 파트원 장례일정 · 봉투 보기 (파트장, 보기만) ===== -->
-<div class="screen" id="memberScreen" hidden>
-  <div class="screen-bar">
-    <button class="back" type="button" id="msBack"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>파트원</button>
-    <div class="screen-title" id="msTitle">파트원</div>
-    <span class="save-state">보기만</span>
-  </div>
-  <div class="screen-body"><div class="inner" id="msBody"></div></div>
-</div>
 
 <!-- ===== 회의록 작성 화면 ===== -->
 <div class="screen" id="minutesEditor" hidden>
@@ -3227,38 +3217,7 @@ function fuEnvVals(r) {
 }
 function fuWon(w) { if (!w) return ''; const neg = w < 0; w = Math.abs(w); return (neg ? '-' : '') + (w % 10000 === 0 ? `${(w / 10000).toLocaleString('ko-KR')}만원` : `${w.toLocaleString('ko-KR')}원`); }
 const fuWon0 = (w) => fuWon(w) || '0원';
-function fuEnvTitle(r, role) {
-  const ev = fuEnvMeta(r, 'eventNo').trim().replace(/번$/, ''), rank = fuEnvMeta(r, 'rank').trim();
-  return ['행사번호 ' + (ev ? ev + '번' : '미입력'), fuEnvMeta(r, 'place') || '장례식장·호실 미입력', fuEnvMeta(r, 'name'), rank + (role === 'manager' ? '(실장)' : '')].filter(Boolean).join(' ');
-}
-function fuEnvText(r, role) {
-  const v = fuEnvVals(r), notes = r.notes || {}, a = r.amounts || {}, auto = r.auto || {}, show = (w) => (w ? fuWon(w) : '');
-  const otherText = (nk, ak, autoNote, w) => { const note = String(notes[nk] || '').trim(), amtAuto = a[ak] === undefined || a[ak] === ''; return !note && amtAuto && autoNote ? autoNote : [note, show(w)].filter(Boolean).join(' '); };
-  let rows;
-  if (role === 'part') rows = ['식장 : ' + show(v.partHall), '장지 : ' + show(v.partBurial), '기타 : ' + otherText('partOtherNote', 'partOther', auto.otherHqNote, v.partOther), '합계 : ' + fuWon0(v.part)];
-  else {
-    const other = [v.managerUrn ? '유골함 ' + show(v.managerUrn) : '', otherText('managerOtherNote', 'managerOther', auto.otherMgNote, v.managerOther)].filter(Boolean).join(' · ');
-    rows = ['제단 : ' + show(v.managerAltar), '장지 : ' + show(v.managerBurial), '기타 : ' + other, '합계 : ' + fuWon0(v.manager)];
-  }
-  return [fuEnvTitle(r, role), ...rows].join('\n\n');
-}
-function fuCoName(c, set) {
-  const cos = (set && Array.isArray(set.companies)) ? set.companies : [], co = cos.find((x) => x && x.id === c.companyId) || cos.find((x) => x && x.id === 'etc');
-  const own = String((c.f || {}).coName || '').trim();
-  return (!co || co.id === 'etc') && own ? own : (co ? co.name : '');
-}
-function fuCaseLabel(c, set) {
-  const f = c.f || {}, no = String(f.eventNo || '').trim().replace(/번$/, ''), nm = String(f.name || '').trim();
-  const coNm = c.quick && !c.coPicked ? '정산만' : fuCoName(c, set);
-  const custCo = String(coNm || '').replace(/\s/g, '') === '현진시닝' ? String(f.company || '').trim() : '';
-  return [no && `${no}번`, String(f.place || '').trim(), coNm, custCo, nm && `故 ${nm}`].filter(Boolean).join(' ') || '이름 없는 행사';
-}
 const CASE_COLL = new Intl.Collator('ko', { numeric: true });
-function fuByNo(list) {
-  const key = (c) => String((c.f || {}).eventNo || '').trim().replace(/번$/, '');
-  return list.map((c, i) => [c, i]).sort(([a, i], [b, j]) => { const x = key(a), y = key(b); if (!x || !y) return (x ? 0 : 1) - (y ? 0 : 1) || i - j; return CASE_COLL.compare(x, y) || i - j; }).map(([c]) => c);
-}
-function fuDT(v) { const m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/.exec(String(v || '')); return m ? `${+m[2]}월 ${m[3]}일${m[4] ? ` ${m[4]}:${m[5]}` : ''}` : ''; }
 /* 정산 상태 (장례업무 settleStatus 와 같은 뜻): 입력 전 · 미정산 · 보냄 · 보낸 뒤 바뀜 · 마이너스 · 정리됨.
    보내는금액은 봉투 기록에 같이 저장된 정산 카톡의 「보내는금액 : …」 줄에서 읽음 (돈 계산을 여기서 다시 하지 않음) */
 const FU_SETTLE_KEYS = ['hall', 'burialAmt', 'chodo', 'kit', 'lunch', 'altarAmt', 'urnCollect', 'urnCost', 'flower', 'trib', 'transfer', 'sendOverride'];
@@ -3394,7 +3353,7 @@ function partCreateCard(first) {
   return `<div class="card"><h2>${first ? '파트 만들기' : '파트 하나 더 만들기'}</h2><p class="small-t muted">${first ? '파트를 만들고 파트원을 넣으면 파트 게시판을 같이 쓰고, 파트원의 장례일정 · 봉투를 볼 수 있습니다.' : '파트를 여러 개 맡을 때만 만드십시오.'}</p>
     <div class="bd-add"><input id="bdNewName" type="text" maxlength="30" placeholder="예: 장례지원 1파트" aria-label="파트 이름"><button class="btn primary" type="button" data-bd="create">만들기</button></div></div>`;
 }
-/* 파트 현황판 (파트장, 2026.10.24): 달마다 파트원별 행사 · 미정산 · 마이너스 · 봉투 — 이름을 누르면 그 직원 장례일정 · 봉투 */
+/* 파트 현황판 (파트장, 2026.10.24): 달마다 파트원별 행사 · 미정산 · 마이너스 · 봉투 — 이름을 누르면 장례업무 「파트원 행사」(2026.12.03) */
 const pbMonth = () => PB.month || (PB.month = seoulYMD().slice(0, 7));
 const teamTotal = (rows) => rows.reduce((a, r) => ({ n: a.n + r.n, todo: a.todo + (r.todo || 0), minus: a.minus + (r.minus || 0), part: a.part + r.part, mgr: a.mgr + r.mgr }), { n: 0, todo: 0, minus: 0, part: 0, mgr: 0 });
 function statusView(p) {
@@ -3409,7 +3368,7 @@ function statusView(p) {
     h += `<div class="tm-wrap"><table class="tm-tbl"><thead><tr><th scope="col">이름</th><th scope="col">행사</th><th scope="col">정산 대기</th><th scope="col">차감 대기</th><th scope="col">본부장</th><th scope="col">실장</th></tr></thead><tbody>${
       rows.map((r) => `<tr><td><button type="button" class="tm-name" data-member="${esc(r.user_id)}"><span>${esc(r.name)}</span>${SVG_R}</button></td><td>${r.n}건</td><td class="${r.todo ? 'hot' : ''}">${r.todo}건</td><td class="${r.minus ? 'warn' : ''}">${r.minus ? '− ' : ''}${r.minus}건</td><td>${esc(fuWon0(r.part))}</td><td>${esc(fuWon0(r.mgr))}</td></tr>`).join('')
     }</tbody><tfoot><tr><td>합계</td><td>${tot.n}건</td><td>${tot.todo}건</td><td>${tot.minus}건</td><td>${esc(fuWon0(tot.part))}</td><td>${esc(fuWon0(tot.mgr))}</td></tr></tfoot></table></div>
-    <p class="small-t muted">이름을 누르면 그 직원의 장례일정 · 봉투 · 정산 상태를 볼 수 있습니다. 직원이 로그인해서 저장한 기록만 보입니다.</p>`;
+    <p class="small-t muted">이름을 누르면 「파트원 행사」에서 그 직원이 입력한 행사(행사 입력 · 양식 · 정산 카톡 · 봉투 · 수당)를 볼 수 있습니다. 직원이 로그인해서 저장한 기록만 보입니다.</p>`;
   }
   return h + '</section>';
 }
@@ -3768,41 +3727,14 @@ async function teamLoad(part, month, force) {
 async function teamFor(part, month, force) {
   try { await teamLoad(part, month, force); } catch (e) { PB.teamErr = (e && e.why) || 'net'; }
   if (S.tab === 'board' && PB.view === 'status') paintBoard();
-  if (!$('#memberScreen').hidden) paintMember();
 }
 function teamRows(t) {
   const mem = (PB.people && PB.people.length ? PB.people.filter((x) => !x.leader) : Object.keys(t.by).map((id) => ({ user_id: id, name: '', login_id: id.slice(0, 8) })));
   return mem.map((x) => { const b = t.by[x.user_id] || { cases: [], envs: [] }, s = fuMonthSum(b.cases, b.envs, t.month); return { user_id: x.user_id, name: pName(x), n: s.cases.length, todo: s.todo, minus: s.cnt.minus, part: s.part, mgr: s.mgr }; });
 }
-const MS = { user: '', month: '', view: 'cases' };
-function openMember(uid) {
-  MS.user = uid; MS.month = PB.view === 'status' ? pbMonth() : seoulYMD().slice(0, 7); MS.view = 'cases';
-  const x = (PB.people || []).find((y) => y.user_id === uid); $('#msTitle').textContent = x ? `${pName(x)} · 장례일정 · 봉투` : '파트원';
-  openScreen('memberScreen'); paintMember(); teamFor(PB.part, MS.month, false);
-}
-function paintMember() {
-  const el = $('#msBody'), t = teamCached(PB.part, MS.month), b = t && (t.by[MS.user] || { cases: [], envs: [], settings: {} });
-  let h = `<div class="ms-nav"><button class="icon-btn" type="button" data-ms-shift="-1" aria-label="이전 달">${SVG_L}</button><div><b>${esc(monthName(MS.month))}</b><span>발인일 기준</span></div><button class="icon-btn" type="button" data-ms-shift="1" aria-label="다음 달">${SVG_L.replace('M15 18l-6-6 6-6', 'M9 18l6-6-6-6')}</button></div>`;
-  h += `<div class="seg" role="group" aria-label="보기 고르기"><button type="button" data-msv="cases" aria-pressed="${MS.view === 'cases'}">장례일정</button><button type="button" data-msv="envs" aria-pressed="${MS.view === 'envs'}">봉투</button></div>`;
-  if (!t) { el.innerHTML = h + `<p class="bd-empty">${PB.teamErr ? esc(pbWhyText(PB.teamErr, true)) : '불러오는 중…'}</p>`; return; }
-  const s = fuMonthSum(b.cases, b.envs, MS.month);
-  h += `<p class="ms-ro">행사 ${s.cases.length}건 · 정산 대기 ${s.todo}건${s.cnt.minus ? ` · 차감 대기 ${s.cnt.minus}건` : ''} · 본부장 봉투 ${esc(fuWon0(s.part))} · 실장 봉투 ${esc(fuWon0(s.mgr))} — 보기만 할 수 있습니다 (고치기 안 됨)</p>`;
-  if (MS.view === 'cases') {
-    const list = fuByNo(s.cases);
-    h += list.length ? '<div class="ms-list">' + list.map((c) => {
-      const f = c.f || {}, env = (b.envs || []).find((r) => r && r.sourceCaseId === c.id), set = b.settings;
-      const times = [f.death && `임종 ${fuDT(f.death)}`, f.casket && `입관 ${fuDT(f.casket)}`, f.depart && `발인 ${fuDT(f.depart)}`].filter(Boolean).join(' · ');
-      const more = [f.chief && `상주 ${f.chief}`, (f.burial || f.burial1) && `장지 ${f.burial || [f.burial1, f.burial2].filter(Boolean).join('-')}`, f.product && `상품 ${f.product}`].filter(Boolean).join(' · ');
-      const ev = env ? fuEnvVals(env) : null, st = env && env.auto && String(env.auto.settlement || '').trim();
-      const sx = s.stOf(c);
-      return `<div class="ms-item"><div class="ms-top"><b>${esc(fuCaseLabel(c, set))}</b><span class="st-chip st-${sx.k}">${sx.k === 'minus' ? '− ' : sx.k === 'sent' ? '✓ ' : ''}${esc(sx.t)}</span></div>${times ? `<span class="l">${esc(times)}</span>` : ''}${more ? `<span class="l">${esc(more)}</span>` : ''}${ev ? `<span class="amt">봉투 · 본부장 ${esc(fuWon0(ev.part))} · 실장 ${esc(fuWon0(ev.manager))}</span>` : ''}${st ? `<details><summary>정산 카톡 보기</summary><pre class="rv-preview">${esc(st)}</pre></details>` : ''}</div>`;
-    }).join('') + '</div>' : '<p class="bd-empty">이 달에는 행사가 없습니다.</p>';
-  } else {
-    const list = s.envs.slice().sort((a, c) => CASE_COLL.compare(fuEnvMeta(a, 'eventNo'), fuEnvMeta(c, 'eventNo')));
-    h += list.length ? '<div class="ms-list">' + list.map((r) => { const v = fuEnvVals(r); return `<div class="ms-item"><b>${esc(fuEnvTitle(r, 'part'))}</b><span class="amt">본부장 ${esc(fuWon0(v.part))} · 실장 ${esc(fuWon0(v.manager))}</span><details><summary>봉투 내용 보기</summary><pre class="rv-preview">${esc(fuEnvText(r, 'part'))}</pre><pre class="rv-preview">${esc(fuEnvText(r, 'manager'))}</pre></details></div>`; }).join('') + '</div>' : '<p class="bd-empty">이 달에는 봉투가 없습니다.</p>';
-  }
-  el.innerHTML = h;
-}
+/* 파트원 이름을 누르면 장례업무 「파트원 행사」(2026.12.03 사용자 「파트원들 어플 입력한 거 파트장들이 볼 수 있게」 → 시안 1안): 그 사람 · 그 달 행사를 펼쳐서 엶.
+   예전 이 화면의 「장례일정 · 봉투」 요약 보기(memberScreen · paintMember)는 없앰 — 행사 입력 · 양식 · 정산 카톡 · 봉투 · 수당을 다 보는 화면 하나로 */
+function openMember(uid) { goFuneral(`team:${uid}:${PB.view === 'status' ? pbMonth() : seoulYMD().slice(0, 7)}`); }
 function bindHomeBoard() {
   $('#formTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-ftab]'); if (b) showTab(b.dataset.ftab); });
   $('#bdBody').addEventListener('click', boardClick);
@@ -3820,11 +3752,6 @@ function bindHomeBoard() {
   $('#peBack').addEventListener('click', (e) => { if (PE.dirty) { armConfirm(e.currentTarget, '한 번 더 누르면 나가기', () => { PE.dirty = false; closeScreen('postEditor'); }, { title: '쓰던 글을 버리고 나가시겠습니까?', ok: '나가기' }); return; } closeScreen('postEditor'); });
   ['#peTitle', '#peBody'].forEach((s) => $(s).addEventListener('input', (e) => { PE.dirty = true; if (e.target.tagName === 'TEXTAREA') autosize(e.target); }));
   $('#peSave').addEventListener('click', postSave);
-  $('#msBack').addEventListener('click', () => closeScreen('memberScreen'));
-  $('#msBody').addEventListener('click', (e) => {
-    const sh = e.target.closest('[data-ms-shift]'); if (sh) { MS.month = shiftMonth(MS.month, Number(sh.dataset.msShift)); paintMember(); teamFor(PB.part, MS.month, false); return; }
-    const v = e.target.closest('[data-msv]'); if (v) { MS.view = v.dataset.msv; paintMember(); }
-  });
   window.addEventListener('dw-role', () => {
     if (isMember() && (ADMIN_TABS.includes(S.tab) || S.tab === 'gather')) showTab('home');
     else if (isChief() && (STAFF_TABS.includes(S.tab) || S.tab === 'stock' || S.tab === 'consult')) showTab('gather');
