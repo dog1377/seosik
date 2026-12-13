@@ -187,9 +187,9 @@ def main():
                     problems.append(f'{tag}: 첫 화면 「행사 목록 전체 보기」 → 행사 목록(「‹ 홈」 있음)이 아님')
                 # 왼쪽 메뉴 (2026.12.13 3안): ☰ → 맨 위 고정 홈 화면 · 업무 순서 번호 줄 5개 · 나머지 큰 칸 · 정산할 행사 → 행사 목록(정산할 것만)
                 p.click('#dwSideBtn'); p.wait_for_timeout(350); look(p, f'funeral_side_{tag}')
-                got = p.evaluate("[document.documentElement.classList.contains('dsn-open'), !!document.querySelector('#dwSide .dsn-pin [data-dsn=\"home\"]'), [...document.querySelectorAll('#dwSide .dsn-f')].map(x=>x.querySelector('.dsn-no').textContent+x.querySelector('.dsn-ft').textContent).join(' '), [...document.querySelectorAll('#dwSide .dsn-t span')].map(x=>x.textContent).join(' '), document.getElementById('dwSide').inert]")
-                if got != [True, True, '1행사 등록 2행사 목록 3장례일정표 4정산할 행사 5봉투정리', '화장예약 정산 카톡 검사 서식 배송 파트 · 자료', False]:
-                    problems.append(f'{tag}: ☰ 왼쪽 메뉴가 다름 [열림, 홈 고정, 번호 줄, 큰 칸, 막힘] = {got}')
+                got = p.evaluate("[document.documentElement.classList.contains('dsn-open'), [...document.querySelectorAll('#dwSide .dsn-pin [data-dsn]')].map(a=>a.dataset.dsn).join(','), [...document.querySelectorAll('#dwSide .dsn-f')].map(x=>x.querySelector('.dsn-no').textContent+x.querySelector('.dsn-ft').textContent).join(' '), [...document.querySelectorAll('#dwSide .dsn-t span')].map(x=>x.textContent).join(' '), document.getElementById('dwSide').inert]")
+                if got != [True, 'home,new', '1행사 목록 2장례일정표 3정산할 행사 4봉투정리', '화장예약 정산 카톡 검사 서식 배송 파트 · 자료', False]:   # 행사 등록 = 번호 없이 따로 버튼 (2026.12.13)
+                    problems.append(f'{tag}: ☰ 왼쪽 메뉴가 다름 [열림, 고정 칸(홈 · 행사 등록), 번호 줄, 큰 칸, 막힘] = {got}')
                 p.click('#dwSide [data-dsn-t="share"]'); p.wait_for_timeout(250)   # 큰 칸을 누르면 그 아래에 메뉴 (하나만)
                 got = p.evaluate("[[...document.querySelectorAll('#dwSide .dsn-pan [data-dsn]')].map(a=>a.dataset.dsn).join(','), document.querySelectorAll('#dwSide .dsn-pan').length]")
                 if got != ['board,team,bstatus,bpeople,docs', 1]:

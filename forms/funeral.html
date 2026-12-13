@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="icons/gukhwa-apple-180.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="app-version" content="2026.12.13-1">
+<meta name="app-version" content="2026.12.13-2">
 <!-- 첫 화면 가림 (2026.11.14, 사용자: 「새로고침하면 예전 UI · UX 가 0.1초 정도 나오면서 지금 화면이 보임 → 확실하게 수정」)
      원인: 화면을 다 읽기 전(큰 스크립트를 읽는 동안)에 브라우저가 반쯤 읽은 화면을 먼저 그림 → 아직 새 디자인 · 첫 화면이 안 들어간 모습이 잠깐 보임.
      고침: ① 모든 화면 꾸밈(<style>)을 <head> 로 올림 (build.py hoist) ② 이 조각을 <head> 맨 앞에 넣어 화면을 잠깐 투명하게 →
@@ -794,7 +794,10 @@ html.dw-side:root{--tabbar-h:0px}
 .dsn-home[aria-current="page"]{background:var(--bg-selected,#EDF2FF);color:var(--brand,#2457D6)}
 .dsn-home[aria-current="page"] .ui-icon{color:var(--brand,#2457D6)}
 /* 업무 순서 번호 줄 (3안, 2026.12.13) */
-.dsn-pin{flex:none;padding:0 12px 6px;border-bottom:1px solid var(--line,#E8EDF3)}
+.dsn-pin{flex:none;display:grid;gap:6px;padding:0 12px 10px;border-bottom:1px solid var(--line,#E8EDF3)}
+.dsn-cta{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 14px;border-radius:12px;background:var(--brand,#2457D6);color:var(--accent-ink,#F8FAFC);font-size:16.5px;font-weight:700;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.dsn-cta .ui-icon{flex:none;width:20px;height:20px;stroke-width:2.2}
+.dsn-rb.new{color:var(--brand,#2457D6)}
 .dsn-flow{display:grid;gap:2px}
 .dsn-f{display:flex;align-items:center;gap:12px;min-height:50px;padding:0 10px;border-radius:12px;color:var(--ink,#1B2537);font-size:16.5px;font-weight:600;line-height:22px;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .dsn-ft{flex:1;min-width:0}
@@ -835,10 +838,11 @@ html.dsn-open .dsn-bg{display:block;position:fixed;inset:0;z-index:44;background
 @media (hover:hover){
   .dsn-i:hover,.dsn-f:hover,.dsn-me:hover,.dsn-set:hover,.dsn-x:hover,.dsn-rb:hover,.dsn-home:hover{background:var(--field,#F0F3F8)}
   .dsn-t:hover{background:var(--bg-hover,#E6EBF2)}
+  .dsn-cta:hover{background:var(--brand-hover,#1E49B8)}
   .dsn-home[aria-current="page"]:hover,.dsn-f[aria-current="page"]:hover,.dsn-t.on:hover,.dsn-t[aria-expanded="true"]:hover{background:var(--bg-selected,#EDF2FF)}
   .dsn-set[aria-current="page"]:hover,.dsn-i[aria-current="page"]:hover,.dsn-rb.on:hover{background:var(--bg-selected,#EDF2FF)}
 }
-.dsn-i:active,.dsn-f:active,.dsn-t:active,.dsn-rb:active,.dsn-burger:active,.dsn-home:active,.dsn-set:active{transform:scale(.98)}
+.dsn-i:active,.dsn-f:active,.dsn-t:active,.dsn-rb:active,.dsn-burger:active,.dsn-home:active,.dsn-set:active,.dsn-cta:active{transform:scale(.98)}
 @media (min-width:1100px){
   html.dw-side:not(.dw-gated) body{padding-left:256px!important}
 }
@@ -859,7 +863,7 @@ html.dsn-open .dsn-bg{display:block;position:fixed;inset:0;z-index:44;background
 html.dw-gated .dsn-nav,html.dw-gated .dsn-rail,html.dw-gated .dsn-bg,html.dw-gated .dsn-burger{display:none!important}
 html.dw-noduty [data-dsn="duty"]{display:none!important}
 html[data-theme="dark"] .dsn-nav,html[data-theme="dark"] .dsn-rail{box-shadow:none}
-@media (prefers-reduced-motion:reduce){.dsn-nav,html.dsn-open .dsn-nav{transition:none}.dsn-i:active,.dsn-f:active,.dsn-t:active,.dsn-rb:active,.dsn-burger:active,.dsn-home:active,.dsn-set:active{transform:none}}
+@media (prefers-reduced-motion:reduce){.dsn-nav,html.dsn-open .dsn-nav{transition:none}.dsn-i:active,.dsn-f:active,.dsn-t:active,.dsn-rb:active,.dsn-burger:active,.dsn-home:active,.dsn-set:active,.dsn-cta:active{transform:none}}
 @media print{.dsn-nav,.dsn-rail,.dsn-bg,.dsn-burger{display:none!important}html.dw-side:not(.dw-gated) body{padding-left:0!important}}   /* 위 「왼쪽 여백」과 같은 세기 + 뒤에 있어야 이김 — 예전에는 인쇄 때도 왼쪽 메뉴 자리(72px · 256px)가 남아 그림이 오른쪽으로 밀리고 작아졌음 (2026.11.27) */
 </style>
 <script>
@@ -937,11 +941,11 @@ window.dwSide = (function () {
   function dutyOk() { try { return !window.dwDutyOk || window.dwDutyOk(); } catch (e) { return true; } }
   function homeHref() { return role() === 'chief' ? './#fhome' : 'funeral.html#home'; }
   /* 3안 (2026.12.13 사용자 「왼쪽 메뉴들이 정신없이 얽혀있음 · 홈화면은 맨위로 고정하고 밑으로 순서대로」 → 시안 3안, 묶음 이름 · 설명 글 없이):
-     맨 위 홈 화면 → 업무 순서 번호 줄(행사 등록 · 행사 목록 · 장례일정표 · 정산할 행사 · 봉투정리) → 나머지는 두 칸 큰 칸(누르면 그 칸 바로 아래에 메뉴가 열림, 하나씩)
+     맨 위 홈 화면 · 「행사 등록」 버튼(번호 없이 따로, 2026.12.13 사용자 「행사등록은 아예 별도의 버튼으로 빼고 그 다음부터 1번」) → 업무 순서 번호 줄(행사 목록 · 장례일정표 · 정산할 행사 · 봉투정리) → 나머지는 두 칸 큰 칸(누르면 그 칸 바로 아래에 메뉴가 열림, 하나씩)
      줄: [열쇠, 이름, 주소(forms/ 기준), 표시] — ext = 바깥 주소(새 창) */
   function flow() {
     if (role() === 'chief') return [['gather', '취합', './#gather', 'gather'], ['forms', '서식 작성', './#forms', 'doc'], ['company', '회사 서류', 'admin.html', 'brief'], ['docs', '자료실', './#docs', 'folder']];
-    return [['new', '행사 등록', 'funeral.html#new', 'plus'], ['list', '행사 목록', 'funeral.html#list', 'list'], ['poster', '장례일정표', 'funeral.html#poster', 'poster'], ['todo', '정산할 행사', 'funeral.html#todo', 'settle'], ['envelopes', '봉투정리', 'funeral.html#envelopes', 'envelopes']];
+    return [['list', '행사 목록', 'funeral.html#list', 'list'], ['poster', '장례일정표', 'funeral.html#poster', 'poster'], ['todo', '정산할 행사', 'funeral.html#todo', 'settle'], ['envelopes', '봉투정리', 'funeral.html#envelopes', 'envelopes']];
   }
   function tiles() {
     if (role() === 'chief') return [];
@@ -1025,7 +1029,8 @@ window.dwSide = (function () {
     placeBurger();
     var cur = String(call('DW_SIDE_CUR') || ''), badge = call('DW_SIDE_BADGE') || {}, chief = role() === 'chief', F = flow(), T = tiles(), h = '';
     if (openT === null || cur !== openCur) { openCur = cur; var own = T.filter(function (t) { return t.items && t.items.some(function (x) { return x[0] === cur; }); })[0]; openT = own ? own.k : (openT || ''); }
-    nav.querySelector('.dsn-pin').innerHTML = '<a class="dsn-home" data-dsn="home" href="' + esc(homeHref()) + '"' + (cur === 'home' ? ' aria-current="page"' : '') + '>' + (IC.home || '') + '<span>홈 화면</span></a>';   /* 홈 화면 = 맨 위 고정(스크롤해도 그대로) */
+    nav.querySelector('.dsn-pin').innerHTML = '<a class="dsn-home" data-dsn="home" href="' + esc(homeHref()) + '"' + (cur === 'home' ? ' aria-current="page"' : '') + '>' + (IC.home || '') + '<span>홈 화면</span></a>'
+      + (chief ? '' : '<a class="dsn-cta" data-dsn="new" href="funeral.html#new">' + (IC.plus || '') + '<span>행사 등록</span></a>');   /* 홈 화면 = 맨 위 고정(스크롤해도 그대로) */
     h += '<div class="dsn-flow">' + F.map(function (x, i) {
       return link(x, cur, 'dsn-f', (chief ? (IC[x[3]] || '') : '<span class="dsn-no" aria-hidden="true">' + (i + 1) + '</span>') + '<span class="dsn-ft">' + esc(x[1]) + '</span>', badge[x[0]]);
     }).join('') + '</div>';
@@ -1043,6 +1048,7 @@ window.dwSide = (function () {
     nav.querySelector('.dsn-secs').innerHTML = h;
     rail.innerHTML = '<button type="button" class="dsn-rb menu" data-dsn-open="" aria-label="전체 메뉴 열기">' + MENU + '</button>'
       + '<a class="dsn-rb' + (cur === 'home' ? ' on' : '') + '" data-dsn-rail="home" href="' + esc(homeHref()) + '" aria-label="홈 화면">' + (IC.home || '') + '<span>홈</span></a>'
+      + (chief ? '' : '<a class="dsn-rb new" data-dsn-rail="new" href="funeral.html#new" aria-label="행사 등록">' + (IC.plus || '') + '<span>등록</span></a>')
       + F.map(function (x) { return '<a class="dsn-rb' + (cur === x[0] ? ' on' : '') + '" data-dsn-rail="' + x[0] + '" href="' + esc(x[2]) + '" aria-label="' + esc(x[1]) + '">' + (IC[x[3]] || '') + '<span>' + esc(RAIL[x[0]] || x[1]) + '</span></a>'; }).join('');
     var who = ''; try { if (window.dwHome && window.dwHome.who) who = window.dwHome.who().replace(/님$/, ''); } catch (e) {}
     reveal();
