@@ -198,7 +198,7 @@ SETUP = r"""(()=>{
      Object.assign(c.f,{place:'부산영락 2호',name:'홍길동',death:'2026-11-25T23:30',casket:'2026-11-27T10:00',depart:'2026-11-28T07:00'});
      r.push(ln(/기\s*간 : .*/), daysSpan(c.f), funeralSpan(c.f), schedSpan(c.f));
      c.f.spanNext=true; r.push(ln(/기\s*간 : .*/), daysSpan(c.f), funeralSpan(c.f), schedSpan(c.f), fillTpl('임종 : {임종}',c));
-     const R=psParse(bandOut(c)); r.push(!!R.f.spanNext, R.f.death);   // 붙여 넣으면 다음 날부터로 다시 읽음
+     const T0=window.__todayYMD; window.__todayYMD='2026-11-26'; const R=psParse(bandOut(c)); if(T0) window.__todayYMD=T0; else delete window.__todayYMD; r.push(!!R.f.spanNext, R.f.death);   // 붙여 넣으면 다음 날부터로 다시 읽음 (달 없는 날짜는 오늘과 가까운 달로 읽으므로 오늘을 고정, 2026.12.13)
      c.f.depart='2026-11-25T18:00'; r.push(spanDeath(c.f), spanPickHtml(c.f));   // 발인이 임종 다음 날보다 앞이면 다음 날부터를 안 씀
      c.f.death='2026-11-30T22:10'; c.f.depart='2026-12-03T07:00'; r.push(fillTpl('기간 : {기간}',c), daysSpan(c.f));   // 달 넘김
      return r; })(),

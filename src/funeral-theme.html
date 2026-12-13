@@ -116,7 +116,7 @@ label.f>.field-label{color:var(--muted)}
 .wz-total b{font-family:var(--serif);font-weight:700;color:var(--ink);letter-spacing:-.01em}
 .wz-total.neg{background:var(--surface);border-color:var(--warn)}
 .wz-total.neg b{color:var(--warn)}
-.wz-result,.calc,.ledger,.text-out,.ex,.mg,.rp,.rc-box,.wz-item,.wz-text,.missing,.def-alert,.def-me,.def-month,.def-row,.auto-mi,.sub-fold,.settle-guide,.sm-switch,.settle-bar,.acc-h,.wz-back{border-radius:4px}
+.wz-result,.calc,.ledger,.text-out,.ex,.mg,.rp,.rc-box,.wz-item,.wz-text,.missing,.def-alert,.def-me,.def-month,.def-row,.auto-mi,.sub-fold,.settle-guide,.sm-switch,.acc-h,.wz-back{border-radius:4px}
 .env-prev{border-radius:6px}
 /* 행사 입력: 한 칸씩 보기 */
 .im-mode{border:0;background:none;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:40px;padding:0 4px}
@@ -136,7 +136,6 @@ body .burial-seg button,body .missing button,body .ph button,body .seg,body .seg
 body .burial-seg,body .sum,body .must,body .acc,body .crem-preview,body .env-notice,body .warnline,body .calc,body .text-out,body .toast,body .sheet{border-radius:6px}
 body .csheet{border-radius:6px 6px 0 0}
 @media (min-width:700px){ body .csheet,body .sheet{border-radius:6px} }
-body .settle-bar{border-radius:6px;box-shadow:none}
 body .toast{box-shadow:none}
 /* 보기 쉬움 점검 (2026.10.16): 글자 대비 4.5:1 이상 · 작은 글자 12px 이상 · 누르는 곳 44px 이상 · 아이폰에서 칸을 눌러도 화면이 확대되지 않게 16px */
 body .sn-foot,body #ttlNote,body .out-head h2 small,body .sec-head h2 small,body .sn-head small,body .sec-num,body .co-card small,body .field-hint,body .ph button{font-size:12px}
@@ -717,12 +716,6 @@ textarea.input.pz-ta{min-height:132px;height:auto;resize:vertical;padding:12px 1
 .dsh-acc-more{display:flex;align-items:center;justify-content:center;gap:2px;width:100%;min-height:48px;border:0;border-top:1px solid var(--dsh-line);background:none;color:var(--brand,#2457D6);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .dsh-acc-more svg.dsh-chev{color:currentColor;width:16px;height:16px}
 .dsh-acc .dsh-empty{padding:20px 16px}
-.dsh-amt{flex:none;display:grid;justify-items:end;gap:2px;max-width:46%}
-.dsh-amt b{font-size:15px;font-weight:700;line-height:1.35;white-space:nowrap}
-.dsh-amt b.neg{color:var(--dsh-red-i)}
-.dsh-amt small{font-size:12.5px;font-weight:600;line-height:1.35;white-space:nowrap}
-.dsh-amt .st-open,.dsh-amt .st-changed{color:var(--dsh-amber-i)}
-.dsh-amt .st-minus{color:var(--dsh-red-i)}
 .dsh:has(.dsh-acc){gap:12px}
 /* 정산 카톡 검사 · 파트원 행사 큰 버튼 (2026.12.03 시안 1안 — 요약 카드 바로 아래, 파트원 행사는 파트장만) */
 .dsh-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -798,6 +791,39 @@ body.case-locked [data-lock-inert]{opacity:.78;cursor:not-allowed}
 .cp-closed-tog{display:block;width:100%;min-height:48px;margin-top:6px;border:0;border-top:1px solid var(--line);background:none;color:var(--brand,var(--ink));font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .cp-row.closed .cp-rm b{color:var(--ink-2)}
 @media (prefers-reduced-motion:reduce){.dsh-close,.lv-closed-h>.ui-icon{transition:none}.dsh-close:active{transform:none}}
+/* ---------- 정산 마무리 막대 · 첫 화면 정산 완료 · 종결 버튼 (2026.12.13 3안) ---------- */
+.fin-bar{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:20;display:grid;gap:10px;margin-top:4px;padding:12px;border-radius:16px;background:var(--surface);box-shadow:0 8px 28px rgb(15 23 42 / 14%),0 0 0 1px var(--line)}
+.sp-main>.fin-bar{margin-top:14px}
+.fin-steps{display:flex;align-items:center;justify-content:center;gap:6px;margin:0;padding:0;list-style:none;font-size:13.5px;font-weight:700;line-height:1.3;color:var(--muted)}
+.fin-steps li{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.fin-steps li+li::before{content:"";flex:none;width:14px;height:2px;border-radius:1px;background:var(--line)}
+.fin-steps i{flex:none;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--field);color:var(--muted);font-style:normal;font-size:12px;font-weight:800}
+.fin-steps li.done{color:var(--st-ok,#216843)}
+.fin-steps li.done i{background:var(--st-ok-bg,#EAF5EF);color:var(--st-ok,#216843)}
+.fin-steps li.cur{color:var(--brand,#2457D6)}
+.fin-steps li.cur i{background:var(--brand,#2457D6);color:var(--accent-ink,#fff)}
+.fin-btns{display:flex;gap:8px}
+:root body .fin-btns .btn{min-height:52px;font-size:16.5px;font-weight:700}
+:root body .fin-btns .btn.primary{flex:1}
+:root body .fin-btns .btn:not(.primary){flex:none;padding:0 16px}
+body:has(#p-settle:not([hidden]) .fin-bar) .toast,body:has(#p-settle:not([hidden]) .fin-bar) .dwu{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+@media (max-width:360px){.fin-steps{font-size:12.5px;gap:4px}.fin-steps li+li::before{width:8px}}
+/* 첫 화면 「정산 남음」 · 「종결 전」 줄: 오른쪽 버튼 하나 */
+.dsh-sw{display:flex;align-items:center;gap:6px;padding-right:12px}
+.dsh-sw+.dsh-sw{box-shadow:inset 0 1px 0 var(--dsh-line)}
+.dsh-sw>.dsh-row{flex:1;min-width:0;padding-right:4px}
+.dsh-sw .dsh-rt b{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px}
+.dsh-bd{display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:6px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.dsh-bd.st-open,.dsh-bd.st-changed{background:var(--dsh-amber);color:var(--dsh-amber-i)}
+.dsh-bd.st-minus{background:var(--dsh-red);color:var(--dsh-red-i)}
+.dsh-bd.st-sent,.dsh-bd.st-cleared{background:var(--dsh-mint);color:var(--dsh-mint-i)}
+.dsh-sw .dsh-rt small .neg{color:var(--dsh-red-i)}
+.dsh-act{position:relative;flex:none;min-height:44px;padding:0 14px;border:0;border-radius:10px;background:var(--dsh-blue-i);color:var(--dsh-card);font:inherit;font-size:14.5px;font-weight:700;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+.dsh-act.close{background:var(--dsh-slate);color:var(--dsh-slate-i)}
+.dsh-act:active{transform:scale(.97)}
+.dsh-act:focus-visible{outline:2px solid var(--dsh-blue-i);outline-offset:2px}
+@media (hover:hover){.dsh-act:hover{filter:brightness(.96)}}
+@media (prefers-reduced-motion:reduce){.dsh-act{transition:none}.dsh-act:active{transform:none}}
 /* 정산 · 입관꽃장식 「제공」 체크 옆 작은 설명 (2026.11.24) */
 .none-tog small{margin-left:4px;font-size:12px;font-weight:400;color:var(--muted)}
 /* 고이장례연구소 상품 · 금액 카드: 밴드에 들어가는 납입 · 잔액 · 수금액 실시간 (2026.11.24) */

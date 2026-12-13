@@ -13,7 +13,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/gukhwa-32.png">
 <link rel="apple-touch-icon" href="icons/gukhwa-apple-180.png">
-<script>window.__PWA__ = true; window.__APP_VERSION__ = "2026.12.03-1";</script>
+<script>window.__PWA__ = true; window.__APP_VERSION__ = "2026.12.13-1";</script>
 <style>:root{color-scheme:light;padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <!-- 첫 화면 가림 (2026.11.14, 사용자: 「새로고침하면 예전 UI · UX 가 0.1초 정도 나오면서 지금 화면이 보임 → 확실하게 수정」)
      원인: 화면을 다 읽기 전(큰 스크립트를 읽는 동안)에 브라우저가 반쯤 읽은 화면을 먼저 그림 → 아직 새 디자인 · 첫 화면이 안 들어간 모습이 잠깐 보임.
@@ -1462,44 +1462,37 @@ html.dw-side:root{--tabbar-h:0px}
 .dsn-x,.dsn-burger{flex:none;width:44px;height:44px;align-items:center;justify-content:center;padding:0;border:0;border-radius:10px;background:transparent;color:var(--ink-2,#4C596D);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .dsn-x{display:none}
 .dsn-burger{background:var(--field,#F0F3F8);color:var(--ink,#1B2537)}
-.dsn-x svg,.dsn-burger svg,.dsn-rb svg,.dsn-h svg,.dsn-me svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.dsn-x svg,.dsn-burger svg,.dsn-rb svg,.dsn-me svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .dsn-x svg,.dsn-burger svg{width:22px;height:22px}
-.dsn-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 12px 16px;display:flex;flex-direction:column;gap:14px}
-.dsn-case{display:grid;gap:2px;padding:12px;border-radius:14px;background:var(--field,#F0F3F8)}
-.dsn-case[hidden]{display:none}
-.dsn-ck{font-size:13.5px;font-weight:600;line-height:20px;color:var(--muted,#5F6D82)}
-.dsn-ct{font-size:16px;font-weight:700;line-height:23px;color:var(--ink,#1B2537);overflow-wrap:anywhere}
-.dsn-cs{font-size:14px;line-height:20px;color:var(--ink-2,#4C596D);overflow-wrap:anywhere}
-.dsn-steps{display:grid;gap:2px;margin:8px 0 6px}
-.dsn-step{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;border:0;border-radius:10px;background:transparent;color:var(--ink,#1B2537);font:inherit;font-size:15.5px;font-weight:500;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.dsn-step span{flex:1;min-width:0}
-.dsn-step small{flex:none;font-size:13.5px;font-weight:600;color:var(--muted,#5F6D82)}
-.dsn-step small.ok{color:var(--st-ok,#216843)}
-.dsn-step small.warn{color:var(--st-warn,#8A5400)}
-.dsn-step small.bad{color:var(--st-bad,#B3323D)}
-.dsn-step[aria-current="page"]{background:var(--bg-selected,#EDF2FF);color:var(--brand,#2457D6);font-weight:700}
-.dsn-other{display:flex;align-items:center;justify-content:center;min-height:44px;border:0;border-radius:10px;background:var(--surface,#FCFCFD);color:var(--ink,#1B2537);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
-.dsn-sec+.dsn-sec{border-top:1px solid var(--line,#E8EDF3)}
-.dsn-home{display:flex;align-items:center;gap:10px;min-height:50px;margin-bottom:4px;padding:0 8px;border-radius:10px;color:var(--ink,#1B2537);font-size:16.5px;font-weight:700;text-decoration:none;-webkit-tap-highlight-color:transparent}
-.dsn-home .ui-icon{flex:none;width:21px;height:21px;color:var(--ink-2,#4C596D)}
+.dsn-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 12px 16px}
+.dsn-secs{display:flex;flex-direction:column;gap:10px}
+.dsn-home{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 10px;border-radius:12px;color:var(--ink,#1B2537);font-size:16.5px;font-weight:700;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.dsn-home .ui-icon{flex:none;width:22px;height:22px;color:var(--ink-2,#4C596D)}
 .dsn-home[aria-current="page"]{background:var(--bg-selected,#EDF2FF);color:var(--brand,#2457D6)}
 .dsn-home[aria-current="page"] .ui-icon{color:var(--brand,#2457D6)}
-.dsn-home+.dsn-sec{border-top:1px solid var(--line,#E8EDF3)}
-.dsn-cta{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;margin:0 2px 8px;padding:0 14px;border-radius:10px;background:var(--brand,#2457D6);color:var(--accent-ink,#F8FAFC);font-size:16.5px;font-weight:700;text-decoration:none;box-shadow:0 1px 2px rgb(15 23 42 / 12%);-webkit-tap-highlight-color:transparent}
-.dsn-cta .ui-icon{flex:none;width:20px;height:20px;stroke-width:2.2}
-a.dsn-rb{text-decoration:none}
-.dsn-h{width:100%;display:flex;align-items:center;gap:10px;min-height:50px;padding:0 8px;border:0;border-radius:10px;background:transparent;color:var(--ink,#1B2537);font:inherit;font-size:16.5px;font-weight:700;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.dsn-h .ui-icon{flex:none;width:21px;height:21px;color:var(--ink-2,#4C596D)}
-.dsn-h span{flex:1;min-width:0}
-.dsn-h .dsn-chev{flex:none;width:18px;height:18px;color:var(--muted,#5F6D82);transition:transform .16s cubic-bezier(.2,0,0,1)}
-.dsn-h[aria-expanded="false"] .dsn-chev{transform:rotate(-90deg)}
-.dsn-items{display:grid;gap:2px;padding:0 0 10px}
-.dsn-h[aria-expanded="false"]+.dsn-items{display:none}
-.dsn-i{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 10px 0 39px;border-radius:10px;color:var(--ink,#1B2537);font-size:16px;font-weight:500;line-height:22px;text-decoration:none;-webkit-tap-highlight-color:transparent}
+/* 업무 순서 번호 줄 (3안, 2026.12.13) */
+.dsn-pin{flex:none;padding:0 12px 6px;border-bottom:1px solid var(--line,#E8EDF3)}
+.dsn-flow{display:grid;gap:2px}
+.dsn-f{display:flex;align-items:center;gap:12px;min-height:50px;padding:0 10px;border-radius:12px;color:var(--ink,#1B2537);font-size:16.5px;font-weight:600;line-height:22px;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.dsn-ft{flex:1;min-width:0}
+.dsn-no{flex:none;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--bg-selected,#EDF2FF);color:var(--brand,#2457D6);font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
+.dsn-f .ui-icon{flex:none;width:21px;height:21px;color:var(--ink-2,#4C596D)}
+.dsn-f[aria-current="page"]{background:var(--bg-selected,#EDF2FF);color:var(--brand,#2457D6);font-weight:700}
+.dsn-f[aria-current="page"] .dsn-no{background:var(--brand,#2457D6);color:var(--accent-ink,#F8FAFC)}
+.dsn-f[aria-current="page"] .ui-icon{color:var(--brand,#2457D6)}
+/* 나머지 = 두 칸 큰 칸, 누르면 그 줄 바로 아래에 메뉴 */
+.dsn-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-top:12px;border-top:1px solid var(--line,#E8EDF3)}
+.dsn-t{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;min-height:68px;padding:11px 12px;box-sizing:border-box;border:0;border-radius:12px;background:var(--field,#F0F3F8);color:var(--ink,#1B2537);font:inherit;font-size:15px;font-weight:700;line-height:20px;text-align:left;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dsn-t .ui-icon{flex:none;width:20px;height:20px;color:var(--ink-2,#4C596D)}
+.dsn-t.on,.dsn-t[aria-expanded="true"]{background:var(--bg-selected,#EDF2FF);color:var(--brand,#2457D6)}
+.dsn-t.on .ui-icon,.dsn-t[aria-expanded="true"] .ui-icon{color:var(--brand,#2457D6)}
+.dsn-pan{grid-column:1/-1;display:grid;gap:2px;padding:4px;border-radius:12px;background:var(--surface,#FCFCFD);box-shadow:inset 0 0 0 1px var(--line,#E8EDF3)}
+.dsn-i{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 12px;border-radius:10px;color:var(--ink,#1B2537);font-size:16px;font-weight:500;line-height:22px;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .dsn-i span{flex:1;min-width:0}
 .dsn-i[aria-current="page"]{background:var(--bg-selected,#EDF2FF);color:var(--brand,#2457D6);font-weight:700}
 .dsn-i .ui-icon{flex:none;width:17px;height:17px;color:var(--muted,#5F6D82)}
 .dsn-badge{flex:none;display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:6px;background:var(--st-warn-bg,#FFF4E0);color:var(--st-warn,#8A5400);font-size:13.5px;font-style:normal;font-weight:600}
+a.dsn-rb{text-decoration:none}
 .dsn-foot{flex:none;display:grid;gap:2px;border-top:1px solid var(--line,#E8EDF3);padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px))}
 .dsn-set{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 10px;border-radius:10px;color:var(--ink,#1B2537);font-size:16px;font-weight:600;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .dsn-set .ui-icon{flex:none;width:20px;height:20px;color:var(--ink-2,#4C596D)}
@@ -1517,13 +1510,12 @@ a.dsn-rb{text-decoration:none}
 html.dsn-open .dsn-bg{display:block;position:fixed;inset:0;z-index:44;background:var(--overlay,rgb(15 23 42 / 30%))}
 .dsn-nav :focus-visible,.dsn-rail :focus-visible,.dsn-burger:focus-visible{outline:2px solid var(--brand,#2457D6);outline-offset:-2px}
 @media (hover:hover){
-  .dsn-i:hover,.dsn-step:hover,.dsn-h:hover,.dsn-me:hover,.dsn-set:hover,.dsn-x:hover,.dsn-rb:hover,.dsn-home:hover{background:var(--field,#F0F3F8)}
-  .dsn-cta:hover{background:var(--brand-hover,#1E49B8)}
-  .dsn-home[aria-current="page"]:hover{background:var(--bg-selected,#EDF2FF)}
-  .dsn-set[aria-current="page"]:hover,.dsn-i[aria-current="page"]:hover,.dsn-step[aria-current="page"]:hover,.dsn-rb.on:hover{background:var(--bg-selected,#EDF2FF)}
-  .dsn-case .dsn-step:hover{background:var(--surface,#FCFCFD)}
+  .dsn-i:hover,.dsn-f:hover,.dsn-me:hover,.dsn-set:hover,.dsn-x:hover,.dsn-rb:hover,.dsn-home:hover{background:var(--field,#F0F3F8)}
+  .dsn-t:hover{background:var(--bg-hover,#E6EBF2)}
+  .dsn-home[aria-current="page"]:hover,.dsn-f[aria-current="page"]:hover,.dsn-t.on:hover,.dsn-t[aria-expanded="true"]:hover{background:var(--bg-selected,#EDF2FF)}
+  .dsn-set[aria-current="page"]:hover,.dsn-i[aria-current="page"]:hover,.dsn-rb.on:hover{background:var(--bg-selected,#EDF2FF)}
 }
-.dsn-i:active,.dsn-step:active,.dsn-rb:active,.dsn-burger:active,.dsn-cta:active,.dsn-home:active,.dsn-set:active{transform:scale(.98)}
+.dsn-i:active,.dsn-f:active,.dsn-t:active,.dsn-rb:active,.dsn-burger:active,.dsn-home:active,.dsn-set:active{transform:scale(.98)}
 @media (min-width:1100px){
   html.dw-side:not(.dw-gated) body{padding-left:256px!important}
 }
@@ -1544,52 +1536,111 @@ html.dsn-open .dsn-bg{display:block;position:fixed;inset:0;z-index:44;background
 html.dw-gated .dsn-nav,html.dw-gated .dsn-rail,html.dw-gated .dsn-bg,html.dw-gated .dsn-burger{display:none!important}
 html.dw-noduty [data-dsn="duty"]{display:none!important}
 html[data-theme="dark"] .dsn-nav,html[data-theme="dark"] .dsn-rail{box-shadow:none}
-@media (prefers-reduced-motion:reduce){.dsn-nav,html.dsn-open .dsn-nav,.dsn-h .dsn-chev{transition:none}.dsn-i:active,.dsn-step:active,.dsn-rb:active,.dsn-burger:active{transform:none}}
+@media (prefers-reduced-motion:reduce){.dsn-nav,html.dsn-open .dsn-nav{transition:none}.dsn-i:active,.dsn-f:active,.dsn-t:active,.dsn-rb:active,.dsn-burger:active,.dsn-home:active,.dsn-set:active{transform:none}}
 @media print{.dsn-nav,.dsn-rail,.dsn-bg,.dsn-burger{display:none!important}html.dw-side:not(.dw-gated) body{padding-left:0!important}}   /* 위 「왼쪽 여백」과 같은 세기 + 뒤에 있어야 이김 — 예전에는 인쇄 때도 왼쪽 메뉴 자리(72px · 256px)가 남아 그림이 오른쪽으로 밀리고 작아졌음 (2026.11.27) */
 </style>
+<script>
+/* 비밀번호 칸 = 영문 고정 (2026.12.13 사용자 「로그인시 한글로 비밀번호 입력하면 끊기는 현상 생김. 무조건 영타전환으로 고정」)
+   웹 화면이 자판(입력기)을 영어로 바꿀 수는 없으므로, 비밀번호 칸(data-pw — leader-gate.html noSave 가 붙임)에 한글이 들어오면 같은 자리 영문 글쇠로 바꿔 넣음(두벌식: ㅁ → a, 비 → ql, ㄲ → R).
+   한글 조합 중에는 칸을 건드리지 않고(건드리면 입력기에 따라 글자가 두 번 들어감), 한 글자가 끝날 때(compositionend) · 조합 아닌 입력 때 바꿈.
+   보낼 때도 dwPw.val(칸)으로 한 번 더 바꿔서 씀(아직 조합 중이던 글자까지). 바꾼 적이 있는 칸은 data-pw-ko → 예전에 한글로 정한 비밀번호면 로그인이 틀렸을 때 한 번 한글로 다시 해 봄(leader-gate.html pwSign) */
+window.dwPw = (function () {
+  'use strict';
+  var CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', JUNG = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ';
+  var JONG = ['', 'ㄱ', 'ㄲ', 'ㄳ', 'ㄴ', 'ㄵ', 'ㄶ', 'ㄷ', 'ㄹ', 'ㄺ', 'ㄻ', 'ㄼ', 'ㄽ', 'ㄾ', 'ㄿ', 'ㅀ', 'ㅁ', 'ㅂ', 'ㅄ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
+  var KEY = { 'ㄱ': 'r', 'ㄲ': 'R', 'ㄴ': 's', 'ㄷ': 'e', 'ㄸ': 'E', 'ㄹ': 'f', 'ㅁ': 'a', 'ㅂ': 'q', 'ㅃ': 'Q', 'ㅅ': 't', 'ㅆ': 'T', 'ㅇ': 'd', 'ㅈ': 'w', 'ㅉ': 'W', 'ㅊ': 'c', 'ㅋ': 'z', 'ㅌ': 'x', 'ㅍ': 'v', 'ㅎ': 'g',
+    'ㅏ': 'k', 'ㅐ': 'o', 'ㅑ': 'i', 'ㅒ': 'O', 'ㅓ': 'j', 'ㅔ': 'p', 'ㅕ': 'u', 'ㅖ': 'P', 'ㅗ': 'h', 'ㅘ': 'hk', 'ㅙ': 'ho', 'ㅚ': 'hl', 'ㅛ': 'y', 'ㅜ': 'n', 'ㅝ': 'nj', 'ㅞ': 'np', 'ㅟ': 'nl', 'ㅠ': 'b', 'ㅡ': 'm', 'ㅢ': 'ml', 'ㅣ': 'l',
+    'ㄳ': 'rt', 'ㄵ': 'sw', 'ㄶ': 'sg', 'ㄺ': 'fr', 'ㄻ': 'fa', 'ㄼ': 'fq', 'ㄽ': 'ft', 'ㄾ': 'fx', 'ㄿ': 'fv', 'ㅀ': 'fg', 'ㅄ': 'qt' };
+  var HAN = /[ㄱ-ㆎ가-힣]/;
+  function en(s) {
+    var o = ''; s = String(s == null ? '' : s);
+    for (var i = 0; i < s.length; i++) {
+      var ch = s.charAt(i), c = s.charCodeAt(i);
+      if (c >= 0xAC00 && c <= 0xD7A3) { var x = c - 0xAC00; o += KEY[CHO.charAt((x / 588) | 0)] + KEY[JUNG.charAt(((x % 588) / 28) | 0)] + (x % 28 ? KEY[JONG[x % 28]] : ''); }
+      else o += KEY[ch] || ch;
+    }
+    return o;
+  }
+  /* 영문 글쇠 → 한글 조합 (예전에 한글로 정한 비밀번호로 한 번 더 해 볼 때만 씀) */
+  var REV = {}; Object.keys(KEY).forEach(function (k) { if (KEY[k].length === 1) REV[KEY[k]] = k; });
+  var VV = { 'ㅗㅏ': 'ㅘ', 'ㅗㅐ': 'ㅙ', 'ㅗㅣ': 'ㅚ', 'ㅜㅓ': 'ㅝ', 'ㅜㅔ': 'ㅞ', 'ㅜㅣ': 'ㅟ', 'ㅡㅣ': 'ㅢ' };
+  var TT = { 'ㄱㅅ': 'ㄳ', 'ㄴㅈ': 'ㄵ', 'ㄴㅎ': 'ㄶ', 'ㄹㄱ': 'ㄺ', 'ㄹㅁ': 'ㄻ', 'ㄹㅂ': 'ㄼ', 'ㄹㅅ': 'ㄽ', 'ㄹㅌ': 'ㄾ', 'ㄹㅍ': 'ㄿ', 'ㄹㅎ': 'ㅀ', 'ㅂㅅ': 'ㅄ' };
+  function ko(s) {
+    var o = '', L = '', V = '', T = '';
+    function flush() { if (L && V) o += String.fromCharCode(0xAC00 + (CHO.indexOf(L) * 21 + JUNG.indexOf(V)) * 28 + JONG.indexOf(T)); else o += L + V; L = V = T = ''; }
+    s = String(s == null ? '' : s);
+    for (var i = 0; i < s.length; i++) {
+      var ch = s.charAt(i), j = REV[ch] || (/[A-Z]/.test(ch) ? REV[ch.toLowerCase()] : '');
+      if (!j) { flush(); o += ch; continue; }
+      if (JUNG.indexOf(j) >= 0) {
+        if (T) { var t2 = '', t1 = T; Object.keys(TT).forEach(function (k) { if (TT[k] === T) { t1 = k.charAt(0); t2 = k.charAt(1); } }); var nl = t2 || T; T = t2 ? t1 : ''; flush(); L = nl; V = j; }
+        else if (V && VV[V + j]) V = VV[V + j];
+        else if (L && !V) V = j;
+        else { flush(); V = j; }
+      } else {
+        if (L && V && !T && JONG.indexOf(j) > 0) T = j;
+        else if (L && V && T && TT[T + j]) T = TT[T + j];
+        else { flush(); L = j; }
+      }
+    }
+    flush(); return o;
+  }
+  function fix(t) {
+    var v = t.value; if (!HAN.test(v)) return;
+    var pos = t.selectionStart, nv = en(v), np = pos == null ? nv.length : en(v.slice(0, pos)).length;
+    t.value = nv; t.setAttribute('data-pw-ko', '');
+    try { t.setSelectionRange(np, np); } catch (e) {}
+  }
+  function isPw(t) { return !!(t && t.nodeType === 1 && t.tagName === 'INPUT' && t.hasAttribute('data-pw')); }
+  document.addEventListener('input', function (e) { if (isPw(e.target) && !e.isComposing) fix(e.target); }, true);
+  document.addEventListener('compositionend', function (e) { if (isPw(e.target)) fix(e.target); }, true);
+  function val(t) { if (!t) return ''; var v = String(t.value || ''); if (!HAN.test(v)) return v; t.setAttribute('data-pw-ko', ''); return en(v); }
+  return { en: en, ko: ko, val: val };
+})();
+</script>
 <script>
 window.dwSide = (function () {
   'use strict';
   var root = document.documentElement; root.classList.add('dw-side');
   var NV = window.dwNav || { ic: {} }, IC = NV.ic || {};
   var SV = function (p, c) { return '<svg' + (c ? ' class="' + c + '"' : '') + ' viewBox="0 0 24 24" aria-hidden="true">' + p + '</svg>'; };
-  var MENU = SV('<path d="M4 7h16M4 12h16M4 17h16"/>'), X = SV('<path d="M6 6l12 12M18 6 6 18"/>'), CHEV = SV('<path d="m6 9 6 6 6-6"/>', 'dsn-chev');
+  var MENU = SV('<path d="M4 7h16M4 12h16M4 17h16"/>'), X = SV('<path d="M6 6l12 12M18 6 6 18"/>');
   var EXT = (IC.ext || '');
   /* e하늘 장사정보시스템 (2026.11.25 사용자 「화장예약 · 화장예약 조회 · 개장유골 화장예약 이렇게 화장예약 탭」) */
   var CREM_RES = 'https://www.15774129.go.kr/funeral/', CREM = 'https://15774129.go.kr/info/total_search.do', CREM_OLD = 'https://www.15774129.go.kr/funeral/sys2/main.do';
-  var KEY = 'dw-side-acc';
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function call(n, a) { try { return typeof window[n] === 'function' ? window[n](a) : null; } catch (e) { return null; } }
   function role() { try { return NV.role ? NV.role() : 'member'; } catch (e) { return 'member'; } }
-  /* 맨 위 「홈 화면」 (2026.11.25 사용자 「아코디언 제일 위에 홈 화면으로 가기」) */
-  /* 「함께 쓰기」 → 「파트 · 자료」 (2026.11.25 사용자 「함께 쓰기 다른 단어로」) · 설정은 묶음 밖 맨 아래 한 줄 (늘 보이게) */
-  var SHARE_L = '파트 · 자료';
+  function dutyOk() { try { return !window.dwDutyOk || window.dwDutyOk(); } catch (e) { return true; } }
   function homeHref() { return role() === 'chief' ? './#fhome' : 'funeral.html#home'; }
-  /* 묶음: [열쇠, 이름, 주소(forms/ 기준), 표시] — 표시 btn = 버튼 모양(행사 등록) · ext = 바깥 주소(새 창) · duty = 휴무 권한 */
-  function secs() {
-    if (role() === 'chief') return [
-      { k: 'forms', l: '서식', ic: 'doc', items: [['gather', '취합', './#gather'], ['forms', '서식 작성', './#forms'], ['company', '회사 서류', 'admin.html'], ['docs', '자료실', './#docs']] }];
-    var L = role() === 'leader', S = [
-      { k: 'work', l: '행사 업무', ic: 'list', items: [['new', '행사 등록', 'funeral.html#new', 'btn'], ['list', '행사 목록', 'funeral.html#list'], ['poster', '장례일정표', 'funeral.html#poster']] },
-      { k: 'money', l: '정산 · 봉투', ic: 'settle', items: [['todo', '정산할 행사', 'funeral.html#todo'], ['envelopes', '봉투정리', 'funeral.html#envelopes'], ['check', '정산 카톡 검사', 'funeral.html#check']] },   /* 정산 카톡 검사 (2026.12.03) */
-      { k: 'crem', l: '화장예약', ic: 'crem', items: [['cremres', '화장예약', CREM_RES, 'ext'], ['crem', '화장예약 조회', CREM, 'ext'], ['crem2', '개장유골 화장예약', CREM_OLD, 'ext']] }];
-    if (L) S.push({ k: 'forms', l: '서식', ic: 'doc', items: [['weekly', '주간보고', './#weekly'], ['minutes', '회의록', './#minutes'], ['review', '후기보고', './#review'], ['consult', '상담서', './#consult'], ['company', '회사 서류', 'admin.html']] });
-    S.push({ k: 'ship', l: '배송', ic: 'truck', items: [['dnew', '새 배송', 'funeral.html#dnew'], ['deliv', '배송 기록', 'funeral.html#deliv']].concat(L ? [['ship', '탁송 · 출고', './#ship'], ['stock', '물품 수령 · 불출', './#stock']] : []) });
-    S.push({ k: 'share', l: SHARE_L, ic: 'board', items: [['board', '파트 게시판', './#board']].concat(L ? [['team', '파트원 행사', 'funeral.html#team'], ['bstatus', '파트 현황', './#board:status'], ['bpeople', '파트원 관리', './#board:people']] : [], [['docs', '자료실', './#docs'], ['duty', '휴무 · 당직', 'funeral.html#duty', 'duty']]) });
-    return S;
+  /* 3안 (2026.12.13 사용자 「왼쪽 메뉴들이 정신없이 얽혀있음 · 홈화면은 맨위로 고정하고 밑으로 순서대로」 → 시안 3안, 묶음 이름 · 설명 글 없이):
+     맨 위 홈 화면 → 업무 순서 번호 줄(행사 등록 · 행사 목록 · 장례일정표 · 정산할 행사 · 봉투정리) → 나머지는 두 칸 큰 칸(누르면 그 칸 바로 아래에 메뉴가 열림, 하나씩)
+     줄: [열쇠, 이름, 주소(forms/ 기준), 표시] — ext = 바깥 주소(새 창) */
+  function flow() {
+    if (role() === 'chief') return [['gather', '취합', './#gather', 'gather'], ['forms', '서식 작성', './#forms', 'doc'], ['company', '회사 서류', 'admin.html', 'brief'], ['docs', '자료실', './#docs', 'folder']];
+    return [['new', '행사 등록', 'funeral.html#new', 'plus'], ['list', '행사 목록', 'funeral.html#list', 'list'], ['poster', '장례일정표', 'funeral.html#poster', 'poster'], ['todo', '정산할 행사', 'funeral.html#todo', 'settle'], ['envelopes', '봉투정리', 'funeral.html#envelopes', 'envelopes']];
   }
-  var RAIL = { work: '행사', money: '정산', crem: '화장', forms: '서식', ship: '배송', share: '파트' };
+  function tiles() {
+    if (role() === 'chief') return [];
+    var L = role() === 'leader', T = [
+      { k: 'crem', l: '화장예약', ic: 'crem', items: [['cremres', '화장예약', CREM_RES, 'ext'], ['crem', '화장예약 조회', CREM, 'ext'], ['crem2', '개장유골 화장예약', CREM_OLD, 'ext']] },
+      { k: 'check', l: '정산 카톡 검사', ic: 'kcheck', href: 'funeral.html#check' }];   /* 정산 카톡 검사 (2026.12.03) */
+    if (L) T.push({ k: 'forms', l: '서식', ic: 'doc', items: [['weekly', '주간보고', './#weekly'], ['minutes', '회의록', './#minutes'], ['review', '후기보고', './#review'], ['consult', '상담서', './#consult'], ['company', '회사 서류', 'admin.html']] });
+    T.push({ k: 'ship', l: '배송', ic: 'truck', items: [['dnew', '새 배송', 'funeral.html#dnew'], ['deliv', '배송 기록', 'funeral.html#deliv']].concat(L ? [['ship', '탁송 · 출고', './#ship'], ['stock', '물품 수령 · 불출', './#stock']] : []) });
+    T.push({ k: 'share', l: '파트 · 자료', ic: 'board', items: [['board', '파트 게시판', './#board']].concat(L ? [['team', '파트원 행사', 'funeral.html#team'], ['bstatus', '파트 현황', './#board:status'], ['bpeople', '파트원 관리', './#board:people']] : [], [['docs', '자료실', './#docs']]) });
+    if (dutyOk()) T.push({ k: 'duty', l: '휴무 · 당직', ic: 'duty', href: 'funeral.html#duty' });
+    return T;
+  }
+  var RAIL = { new: '등록', list: '목록', poster: '일정표', todo: '정산', envelopes: '봉투', gather: '취합', forms: '서식', company: '서류', docs: '자료' };
   function setHref() { return role() === 'chief' ? './#settings' : 'funeral.html#admin'; }
-  function accGet() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
-  function accSet(k, v) { var a = accGet(); a[k] = v; try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} }
   function overlay() { return !(window.matchMedia && matchMedia('(min-width:1100px)').matches); }
-  var nav, rail, bg, burger, last = null;
+  var nav, rail, bg, burger, last = null, openT = null, openCur = '';   /* openT: 열린 큰 칸(하나만, 화면 표시만 — 저장 안 함) · openCur: 그때 화면 */
   function build() {
     if (nav) return true;
     if (!document.body) return false;
     nav = document.createElement('aside'); nav.id = 'dwSide'; nav.className = 'dsn-nav'; nav.setAttribute('aria-label', '전체 메뉴');
     nav.innerHTML = '<div class="dsn-top"><b class="dsn-brand">DW장례업무</b><button type="button" class="dsn-x" data-dsn-x aria-label="메뉴 닫기">' + X + '</button></div>'
-      + '<div class="dsn-body"><div class="dsn-case" id="dwSideCase" role="group" aria-label="지금 보는 행사" hidden></div><nav class="dsn-secs" aria-label="메뉴"></nav></div>'
+      + '<div class="dsn-pin"></div><div class="dsn-body"><nav class="dsn-secs" aria-label="메뉴"></nav></div>'
       + '<div class="dsn-foot"><a class="dsn-set" data-dsn="set" href="' + esc(setHref()) + '">' + (IC.set || '') + '<span>설정</span></a><button type="button" class="dsn-me" data-dsn-me>' + (IC.user || '') + '<span>내 정보</span><small>내 정보</small></button></div>';
     rail = document.createElement('nav'); rail.className = 'dsn-rail'; rail.setAttribute('aria-label', '메뉴 줄');
     bg = document.createElement('div'); bg.className = 'dsn-bg'; bg.setAttribute('aria-hidden', 'true');
@@ -1599,19 +1650,17 @@ window.dwSide = (function () {
     bg.addEventListener('click', function () { close(); });
     nav.addEventListener('click', onClick);
     rail.addEventListener('click', function (e) {
-      var hm = e.target.closest('[data-dsn-rail-home]'); if (hm) { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); go('home', hm.getAttribute('href')); return; }
+      var a = e.target.closest('a[data-dsn-rail]'); if (a) { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); go(a.getAttribute('data-dsn-rail'), a.getAttribute('href')); return; }
       var b = e.target.closest('[data-dsn-open]'); if (b) open(b.getAttribute('data-dsn-open') || ''); });
     nav.addEventListener('keydown', trap);
     return true;
   }
   function onClick(e) {
     if (e.target.closest('[data-dsn-x]')) { close(); return; }
-    var h = e.target.closest('[data-dsn-h]');
-    if (h) { var on = h.getAttribute('aria-expanded') !== 'true'; h.setAttribute('aria-expanded', String(on)); accSet(h.getAttribute('data-dsn-h'), on); return; }
+    var t = e.target.closest('[data-dsn-t]');
+    if (t) { var k = t.getAttribute('data-dsn-t'); openT = openT === k ? '' : k; paint(); var nt = nav.querySelector('[data-dsn-t="' + k + '"]'); if (nt) try { nt.focus({ preventScroll: true }); } catch (x) {} reveal(); return; }
     var me = e.target.closest('[data-dsn-me]');
     if (me) { close(true); if (window.dwMe && window.dwMe.open) window.dwMe.open(me); return; }
-    var st = e.target.closest('[data-dsn-case]');
-    if (st) { close(true); call('DW_SIDE_GO', 'case:' + st.getAttribute('data-dsn-case')); return; }
     var a = e.target.closest('a[data-dsn]');
     if (!a || a.target === '_blank') { if (a) close(true); return; }
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.button > 0) return;
@@ -1639,38 +1688,41 @@ window.dwSide = (function () {
     }
     if (bar.firstElementChild !== burger) bar.insertBefore(burger, bar.firstChild);
   }
+  function link(x, cur, cls, inner, badge) {
+    if (x[3] === 'ext') return '<a class="' + cls + '" data-dsn="' + x[0] + '" href="' + esc(x[2]) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(x[1]) + ' (새 창)">' + inner + EXT + '</a>';
+    return '<a class="' + cls + '" data-dsn="' + x[0] + '" href="' + esc(x[2]) + '"' + (x[0] === cur ? ' aria-current="page"' : '') + '>' + inner + (badge ? '<em class="dsn-badge">' + esc(badge) + '</em>' : '') + '</a>';
+  }
+  function reveal() {   /* 지금 메뉴 · 열린 칸이 메뉴 칸 밖이면 보이게 */
+    var bd = nav && nav.querySelector('.dsn-body'), ci = bd && (bd.querySelector('.dsn-pan') || bd.querySelector('[aria-current="page"]'));
+    if (!ci) return; var br = bd.getBoundingClientRect(), ir = ci.getBoundingClientRect();
+    if (br.height > 0) { if (ir.bottom > br.bottom - 8) bd.scrollTop += ir.bottom - br.bottom + 16; else if (ir.top < br.top) bd.scrollTop -= br.top - ir.top + 8; }
+  }
   function paint() {
     if (!build()) return;
     placeBurger();
-    var cur = String(call('DW_SIDE_CUR') || ''), badge = call('DW_SIDE_BADGE') || {}, acc = accGet(), S = secs(), h = '', curSec = '';
-    S.forEach(function (s) {
-      var has = s.items.some(function (x) { return x[0] === cur; }); if (has) curSec = s.k;
-      var open_ = has || (s.k in acc ? !!acc[s.k] : (s.k === 'work' || s.k === 'money'));
-      h += '<section class="dsn-sec"><button type="button" class="dsn-h" data-dsn-h="' + s.k + '" aria-expanded="' + open_ + '" aria-controls="dsnS-' + s.k + '">' + (IC[s.ic] || '') + '<span>' + esc(s.l) + '</span>' + CHEV + '</button>'
-        + '<div class="dsn-items" id="dsnS-' + s.k + '">' + s.items.map(function (x) {
-          if (x[3] === 'btn') return '<a class="dsn-cta" data-dsn="' + x[0] + '" href="' + esc(x[2]) + '">' + (IC.plus || '') + '<span>' + esc(x[1]) + '</span></a>';
-          var cls = 'dsn-i';
-          if (x[3] === 'ext') return '<a class="' + cls + '" data-dsn="' + x[0] + '" href="' + esc(x[2]) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(x[1]) + ' (새 창)"><span>' + esc(x[1]) + '</span>' + EXT + '</a>';
-          var b = badge[x[0]];
-          return '<a class="' + cls + '" data-dsn="' + x[0] + '" href="' + esc(x[2]) + '"' + (x[0] === cur ? ' aria-current="page"' : '') + '><span>' + esc(x[1]) + '</span>' + (b ? '<em class="dsn-badge">' + esc(b) + '</em>' : '') + '</a>';
-        }).join('') + '</div></section>';
-    });
-    nav.querySelector('.dsn-secs').innerHTML = '<a class="dsn-home" data-dsn="home" href="' + esc(homeHref()) + '"' + (cur === 'home' ? ' aria-current="page"' : '') + ' aria-label="홈 화면으로 가기">' + (IC.home || '') + '<span>홈 화면</span></a>' + h;
-    var cb = call('DW_SIDE_CASE'), box = nav.querySelector('#dwSideCase');
-    if (cb && cb.t) {
-      box.hidden = false;
-      box.innerHTML = '<span class="dsn-ck">지금 보는 행사</span><b class="dsn-ct">' + esc(cb.t) + '</b>' + (cb.s ? '<span class="dsn-cs">' + esc(cb.s) + '</span>' : '')
-        + '<div class="dsn-steps">' + (cb.items || []).map(function (x) {
-          return '<button type="button" class="dsn-step" data-dsn-case="' + esc(x.k) + '"' + (x.on ? ' aria-current="page"' : '') + '><span>' + esc(x.l) + '</span>' + (x.st ? '<small class="' + esc(x.tone || '') + '">' + esc(x.st) + '</small>' : '') + '</button>';
-        }).join('') + '</div><button type="button" class="dsn-other" data-dsn-case="pick">다른 행사 고르기</button>';
-    } else { box.hidden = true; box.innerHTML = ''; }
+    var cur = String(call('DW_SIDE_CUR') || ''), badge = call('DW_SIDE_BADGE') || {}, chief = role() === 'chief', F = flow(), T = tiles(), h = '';
+    if (openT === null || cur !== openCur) { openCur = cur; var own = T.filter(function (t) { return t.items && t.items.some(function (x) { return x[0] === cur; }); })[0]; openT = own ? own.k : (openT || ''); }
+    nav.querySelector('.dsn-pin').innerHTML = '<a class="dsn-home" data-dsn="home" href="' + esc(homeHref()) + '"' + (cur === 'home' ? ' aria-current="page"' : '') + '>' + (IC.home || '') + '<span>홈 화면</span></a>';   /* 홈 화면 = 맨 위 고정(스크롤해도 그대로) */
+    h += '<div class="dsn-flow">' + F.map(function (x, i) {
+      return link(x, cur, 'dsn-f', (chief ? (IC[x[3]] || '') : '<span class="dsn-no" aria-hidden="true">' + (i + 1) + '</span>') + '<span class="dsn-ft">' + esc(x[1]) + '</span>', badge[x[0]]);
+    }).join('') + '</div>';
+    if (T.length) {
+      var oi = -1; T.forEach(function (t, i) { if (t.k === openT && t.items) oi = i; });
+      var end = oi < 0 ? -1 : Math.min(oi | 1, T.length - 1);
+      h += '<div class="dsn-tiles">' + T.map(function (t, i) {
+        var on = t.items ? t.items.some(function (x) { return x[0] === cur; }) : t.k === cur, inner = (IC[t.ic] || '') + '<span>' + esc(t.l) + '</span>', out;
+        if (t.href) out = '<a class="dsn-t' + (on ? ' on' : '') + '" data-dsn="' + t.k + '" href="' + esc(t.href) + '"' + (on ? ' aria-current="page"' : '') + '>' + inner + '</a>';
+        else out = '<button type="button" class="dsn-t' + (on ? ' on' : '') + '" data-dsn-t="' + t.k + '" aria-expanded="' + (i === oi) + '" aria-controls="dsnP-' + t.k + '">' + inner + '</button>';
+        if (i === end) { var o = T[oi]; out += '<div class="dsn-pan" id="dsnP-' + o.k + '" role="group" aria-label="' + esc(o.l) + '">' + o.items.map(function (x) { return link(x, cur, 'dsn-i', '<span>' + esc(x[1]) + '</span>', badge[x[0]]); }).join('') + '</div>'; }
+        return out;
+      }).join('') + '</div>';
+    }
+    nav.querySelector('.dsn-secs').innerHTML = h;
     rail.innerHTML = '<button type="button" class="dsn-rb menu" data-dsn-open="" aria-label="전체 메뉴 열기">' + MENU + '</button>'
-      + '<a class="dsn-rb' + (cur === 'home' ? ' on' : '') + '" data-dsn-rail-home href="' + esc(homeHref()) + '" aria-label="홈 화면으로 가기">' + (IC.home || '') + '<span>홈</span></a>'
-      + (cb && cb.t ? '<button type="button" class="dsn-rb on" data-dsn-open="case" aria-label="지금 보는 행사 · ' + esc(cb.t) + '">' + (IC.input || '') + '<span>이 행사</span></button>' : '')
-      + S.map(function (s) { return '<button type="button" class="dsn-rb' + (!(cb && cb.t) && s.k === curSec ? ' on' : '') + '" data-dsn-open="' + s.k + '" aria-label="' + esc(s.l) + ' 메뉴">' + (IC[s.ic] || '') + '<span>' + esc(RAIL[s.k] || s.l) + '</span></button>'; }).join('');
-    var who = '', v = null; try { if (window.dwHome && window.dwHome.who) who = window.dwHome.who().replace(/님$/, ''); } catch (e) {}
-    var bd = nav.querySelector('.dsn-body'), ci = bd && bd.querySelector('.dsn-i[aria-current="page"]');   /* 글씨를 키워 메뉴가 길어짐 → 지금 메뉴가 가려져 있으면 보이게 (2026.11.25) */
-    if (ci) { var br = bd.getBoundingClientRect(), ir = ci.getBoundingClientRect(); if (br.height > 0) { if (ir.bottom > br.bottom - 8) bd.scrollTop += ir.bottom - br.bottom + 24; else if (ir.top < br.top) bd.scrollTop -= br.top - ir.top + 8; } }
+      + '<a class="dsn-rb' + (cur === 'home' ? ' on' : '') + '" data-dsn-rail="home" href="' + esc(homeHref()) + '" aria-label="홈 화면">' + (IC.home || '') + '<span>홈</span></a>'
+      + F.map(function (x) { return '<a class="dsn-rb' + (cur === x[0] ? ' on' : '') + '" data-dsn-rail="' + x[0] + '" href="' + esc(x[2]) + '" aria-label="' + esc(x[1]) + '">' + (IC[x[3]] || '') + '<span>' + esc(RAIL[x[0]] || x[1]) + '</span></a>'; }).join('');
+    var who = ''; try { if (window.dwHome && window.dwHome.who) who = window.dwHome.who().replace(/님$/, ''); } catch (e) {}
+    reveal();
     var sl = nav.querySelector('.dsn-set'); sl.setAttribute('href', setHref()); if (cur === 'set') sl.setAttribute('aria-current', 'page'); else sl.removeAttribute('aria-current');
     var me = nav.querySelector('[data-dsn-me]'); me.querySelector('span').textContent = who || '내 정보'; me.querySelector('small').textContent = who ? '내 정보' : '';
     sync();
@@ -1682,14 +1734,15 @@ window.dwSide = (function () {
     if (burger) burger.setAttribute('aria-expanded', String(isOpen()));
   }
   function open(sec) {
-    if (!build()) return; paint();
-    if (sec && sec !== 'case') { var hb = nav.querySelector('[data-dsn-h="' + sec + '"]'); if (hb && hb.getAttribute('aria-expanded') !== 'true') { hb.setAttribute('aria-expanded', 'true'); accSet(sec, true); } }
+    if (!build()) return;
+    if (sec && tiles().some(function (t) { return t.k === sec && t.items; })) openT = sec;
+    paint();
     if (!overlay()) return;
     last = document.activeElement;
     root.classList.add('dsn-open'); sync();
     if (window.dwHist) window.dwHist.push('side');
     setTimeout(function () {
-      var t = sec === 'case' ? nav.querySelector('.dsn-step') : sec ? nav.querySelector('#dsnS-' + sec + ' a, [data-dsn-h="' + sec + '"]') : nav.querySelector('[data-dsn-x]');
+      var t = sec ? nav.querySelector('#dsnP-' + sec + ' a') : nav.querySelector('[data-dsn-x]');
       if (t) try { t.focus({ preventScroll: false }); } catch (e) {}
       if (sec && t && t.scrollIntoView) try { t.scrollIntoView({ block: 'nearest' }); } catch (e) {}
     }, 60);
@@ -2178,7 +2231,7 @@ html body .small-t{font-size:14.5px;line-height:22px}
 html body header .local{font-size:13.5px}
 html body .dsh-rt small,html body .dsh-qs,html body .dsh-todo-t small,html body .dsh-note{font-size:14px}
 html body .dsh-rt small{white-space:normal}   /* 글씨를 키운 만큼 … 으로 자르지 않고 다음 줄로 */
-html body .dsh-bar-l,html body .dsh-amt small{font-size:13.5px}
+html body .dsh-bar-l{font-size:13.5px}
 html body .field-label{font-size:14.5px;color:var(--ink-2)}
 html body .field-hint{font-size:13.5px}
 html body .ftabs button{min-height:48px;font-size:16px}
@@ -7080,11 +7133,21 @@ async function init() {
     if (!el) return;
     ['autocomplete', 'off', 'autocapitalize', 'none', 'autocorrect', 'off', 'spellcheck', 'false', 'data-lpignore', 'true', 'data-1p-ignore', 'true', 'data-form-type', 'other'].forEach(function (v, i, a) { if (i % 2 === 0) el.setAttribute(v, a[i + 1]); });
     if (el.type !== 'password') return;
+    el.setAttribute('data-pw', ''); el.setAttribute('lang', 'en');   /* 비밀번호 칸 = 영문 고정 (leader-gate-head.html dwPw, 2026.12.13) */
     var mask = false; try { mask = window.matchMedia('(pointer:fine)').matches && window.CSS && CSS.supports('-webkit-text-security', 'disc'); } catch (e) {}
     if (mask) { el.type = 'text'; el.classList.add('pw-mask'); }
   }
   function noSaveAll(root) { if (root) [].forEach.call(root.querySelectorAll('input:not([type=checkbox])'), noSave); }
   window.dwNoSave = noSaveAll;
+  /* 로그인 · 비밀번호 확인: 한글을 영문으로 바꿔 넣은 칸이면, 틀렸을 때 예전에 한글로 정한 비밀번호일 수 있어 한 번 한글로 다시 해 봄 (2026.12.13) */
+  function pwv(el) { return el ? (window.dwPw ? window.dwPw.val(el) : String(el.value || '')) : ''; }   /* 비밀번호 칸 값 = 영문으로 (조합 중이던 한글까지) */
+  function pwSign(c, email, pw, el) {
+    return c.auth.signInWithPassword({ email: email, password: pw }).then(function (r) {
+      var e = r && r.error, alt = window.dwPw && el && el.hasAttribute('data-pw-ko') ? window.dwPw.ko(pw) : '';
+      if (!e || !alt || alt === pw || !/invalid|credential/i.test(String(e.code || '') + ' ' + String(e.message || ''))) return r;
+      return c.auth.signInWithPassword({ email: email, password: alt }).then(function (r2) { return r2 && !r2.error ? r2 : r; });
+    });
+  }
   function outNote() { if (outN === undefined) { outN = null; try { outN = JSON.parse(sessionStorage.getItem(OUTK) || 'null'); sessionStorage.removeItem(OUTK); } catch (e) {} } return outN; }
   /* 이메일 칸: 이메일을 그대로 넣거나, @ 없이 아이디만 넣으면 아이디@dwfuneral.com */
   function toEmail(v) { v = String(v || '').trim().toLowerCase(); return !v ? '' : v.indexOf('@') >= 0 ? v : v + '@' + DOMAIN; }
@@ -7117,11 +7180,11 @@ async function init() {
     setTimeout(function () { var a = document.activeElement; if (!(a && a.tagName === 'INPUT' && box.contains(a))) first.focus(); }, 50);   /* 이미 칸에 넣고 있으면 초점을 옮기지 않음 */
     f.addEventListener('submit', function (e) {
       e.preventDefault();
-      var id = String(idEl.value || '').trim(), pw = String(pwEl.value || '');
-      if (join) { joinSubmit(id, pw, String((box.querySelector('#gtPw2') || {}).value || ''), String((box.querySelector('#gtName') || {}).value || '').trim(), go, err); return; }
+      var id = String(idEl.value || '').trim(), pw = pwv(pwEl);
+      if (join) { joinSubmit(id, pw, pwv(box.querySelector('#gtPw2')), String((box.querySelector('#gtName') || {}).value || '').trim(), go, err); return; }
       if (!id || !pw) { err.textContent = '이메일과 비밀번호를 입력하십시오.'; (id ? pwEl : idEl).focus(); return; }
       go.disabled = true; go.textContent = '로그인 중…'; err.textContent = '';
-      getClient().then(function (c) { return c.auth.signInWithPassword({ email: toEmail(id), password: pw }); })
+      getClient().then(function (c) { return pwSign(c, toEmail(id), pw, pwEl); })
         .then(function (r) {
           if (r.error) { err.textContent = authMsg(r.error, false); return; }
           try { var kp = box.querySelector('#gtKeep'); if (kp && kp.checked) { localStorage.setItem(LIDK, id); localStorage.setItem(LKEEP, '1'); } else { localStorage.removeItem(LIDK); localStorage.removeItem(LKEEP); } } catch (e) {}
@@ -7212,7 +7275,7 @@ async function init() {
     deleteMe: function (pw) {
       var u = acct.user(); if (!u) return Promise.resolve('none');
       return getClient().then(function (c) {
-        return c.auth.signInWithPassword({ email: u.email, password: pw }).then(function (r) {
+        return pwSign(c, u.email, pw, document.getElementById('dwMeDelPw')).then(function (r) {
           if (r.error) return /invalid|credential/i.test(r.error.message || '') ? 'pw' : 'net';
           return c.rpc('dw_delete_me').then(function (d) {
             if (d.error) return /function|not found|PGRST202|schema cache/i.test(String(d.error.message || '') + String(d.error.code || '')) ? 'nofn' : 'net';
@@ -7315,7 +7378,7 @@ async function init() {
     meEl('dwMeDelNo').onclick = function () { meEl('dwMeDelBox').hidden = true; meEl('dwMeDelOpen').hidden = false; meEl('dwMeDelPw').value = ''; meMsg('dwMeDelMsg', ''); };
     meEl('dwMeDelBox').addEventListener('submit', function (e) {
       e.preventDefault();
-      var b = meEl('dwMeDelGo'), pw = meEl('dwMeDelPw').value;
+      var b = meEl('dwMeDelGo'), pw = pwv(meEl('dwMeDelPw'));
       if (!pw) { meMsg('dwMeDelMsg', '비밀번호를 입력하십시오.', true); return; }
       b.disabled = true; b.textContent = '탈퇴하는 중…';
       acct.deleteMe(pw).then(function (r) {
@@ -7380,7 +7443,7 @@ async function init() {
     return authMsg(e, false).replace('로그인하지', '바꾸지');
   }
   function mePw() {
-    var u = acct.user(), p0 = meEl('dwMePw0').value, p1 = meEl('dwMePw1').value, p2 = meEl('dwMePw2').value, b = meEl('dwMePwGo');
+    var u = acct.user(), p0 = pwv(meEl('dwMePw0')), p1 = pwv(meEl('dwMePw1')), p2 = pwv(meEl('dwMePw2')), b = meEl('dwMePwGo');
     if (!p0) { meMsg('dwMePwMsg', '지금 비밀번호를 입력하십시오.', true); meEl('dwMePw0').focus(); return; }
     if (p1.length < 6) { meMsg('dwMePwMsg', '새 비밀번호는 6자 이상으로 입력하십시오.', true); meEl('dwMePw1').focus(); return; }
     if (p1 !== p2) { meMsg('dwMePwMsg', '새 비밀번호 확인이 다릅니다.', true); meEl('dwMePw2').focus(); return; }
@@ -7388,7 +7451,7 @@ async function init() {
     if (navigator.onLine === false) { meMsg('dwMePwMsg', '인터넷에 연결한 뒤 바꿔 주십시오.', true); return; }
     b.disabled = true; meMsg('dwMePwMsg', '바꾸는 중…');
     getClient().then(function (c) {
-      return c.auth.signInWithPassword({ email: u.email, password: p0 }).then(function (r) {
+      return pwSign(c, u.email, p0, meEl('dwMePw0')).then(function (r) {
         if (r.error) return Promise.reject({ cur: true, e: r.error });
         return c.auth.updateUser({ password: p1 });
       }).then(function (r) { if (r.error) return Promise.reject({ e: r.error }); });
@@ -7454,7 +7517,7 @@ async function init() {
     box.querySelector('#gtOut').onclick = function () { this.disabled = true; acct.logout(); };
     f.addEventListener('submit', function (e) {
       e.preventDefault();
-      var a = n1.value, b = n2.value;
+      var a = pwv(n1), b = pwv(n2);
       if (a.length < 6) { err.textContent = '새 비밀번호는 6자 이상으로 입력하십시오.'; n1.focus(); return; }
       if (a !== b) { err.textContent = '비밀번호 확인이 다릅니다.'; n2.focus(); return; }
       if (a === PW0) { err.textContent = '초기 비밀번호(' + PW0 + ')와 다른 비밀번호로 해 주십시오.'; n1.focus(); return; }

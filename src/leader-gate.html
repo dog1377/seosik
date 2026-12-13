@@ -51,11 +51,21 @@
     if (!el) return;
     ['autocomplete', 'off', 'autocapitalize', 'none', 'autocorrect', 'off', 'spellcheck', 'false', 'data-lpignore', 'true', 'data-1p-ignore', 'true', 'data-form-type', 'other'].forEach(function (v, i, a) { if (i % 2 === 0) el.setAttribute(v, a[i + 1]); });
     if (el.type !== 'password') return;
+    el.setAttribute('data-pw', ''); el.setAttribute('lang', 'en');   /* 비밀번호 칸 = 영문 고정 (leader-gate-head.html dwPw, 2026.12.13) */
     var mask = false; try { mask = window.matchMedia('(pointer:fine)').matches && window.CSS && CSS.supports('-webkit-text-security', 'disc'); } catch (e) {}
     if (mask) { el.type = 'text'; el.classList.add('pw-mask'); }
   }
   function noSaveAll(root) { if (root) [].forEach.call(root.querySelectorAll('input:not([type=checkbox])'), noSave); }
   window.dwNoSave = noSaveAll;
+  /* 로그인 · 비밀번호 확인: 한글을 영문으로 바꿔 넣은 칸이면, 틀렸을 때 예전에 한글로 정한 비밀번호일 수 있어 한 번 한글로 다시 해 봄 (2026.12.13) */
+  function pwv(el) { return el ? (window.dwPw ? window.dwPw.val(el) : String(el.value || '')) : ''; }   /* 비밀번호 칸 값 = 영문으로 (조합 중이던 한글까지) */
+  function pwSign(c, email, pw, el) {
+    return c.auth.signInWithPassword({ email: email, password: pw }).then(function (r) {
+      var e = r && r.error, alt = window.dwPw && el && el.hasAttribute('data-pw-ko') ? window.dwPw.ko(pw) : '';
+      if (!e || !alt || alt === pw || !/invalid|credential/i.test(String(e.code || '') + ' ' + String(e.message || ''))) return r;
+      return c.auth.signInWithPassword({ email: email, password: alt }).then(function (r2) { return r2 && !r2.error ? r2 : r; });
+    });
+  }
   function outNote() { if (outN === undefined) { outN = null; try { outN = JSON.parse(sessionStorage.getItem(OUTK) || 'null'); sessionStorage.removeItem(OUTK); } catch (e) {} } return outN; }
   /* 이메일 칸: 이메일을 그대로 넣거나, @ 없이 아이디만 넣으면 아이디@dwfuneral.com */
   function toEmail(v) { v = String(v || '').trim().toLowerCase(); return !v ? '' : v.indexOf('@') >= 0 ? v : v + '@' + DOMAIN; }
@@ -88,11 +98,11 @@
     setTimeout(function () { var a = document.activeElement; if (!(a && a.tagName === 'INPUT' && box.contains(a))) first.focus(); }, 50);   /* 이미 칸에 넣고 있으면 초점을 옮기지 않음 */
     f.addEventListener('submit', function (e) {
       e.preventDefault();
-      var id = String(idEl.value || '').trim(), pw = String(pwEl.value || '');
-      if (join) { joinSubmit(id, pw, String((box.querySelector('#gtPw2') || {}).value || ''), String((box.querySelector('#gtName') || {}).value || '').trim(), go, err); return; }
+      var id = String(idEl.value || '').trim(), pw = pwv(pwEl);
+      if (join) { joinSubmit(id, pw, pwv(box.querySelector('#gtPw2')), String((box.querySelector('#gtName') || {}).value || '').trim(), go, err); return; }
       if (!id || !pw) { err.textContent = '이메일과 비밀번호를 입력하십시오.'; (id ? pwEl : idEl).focus(); return; }
       go.disabled = true; go.textContent = '로그인 중…'; err.textContent = '';
-      getClient().then(function (c) { return c.auth.signInWithPassword({ email: toEmail(id), password: pw }); })
+      getClient().then(function (c) { return pwSign(c, toEmail(id), pw, pwEl); })
         .then(function (r) {
           if (r.error) { err.textContent = authMsg(r.error, false); return; }
           try { var kp = box.querySelector('#gtKeep'); if (kp && kp.checked) { localStorage.setItem(LIDK, id); localStorage.setItem(LKEEP, '1'); } else { localStorage.removeItem(LIDK); localStorage.removeItem(LKEEP); } } catch (e) {}
@@ -183,7 +193,7 @@
     deleteMe: function (pw) {
       var u = acct.user(); if (!u) return Promise.resolve('none');
       return getClient().then(function (c) {
-        return c.auth.signInWithPassword({ email: u.email, password: pw }).then(function (r) {
+        return pwSign(c, u.email, pw, document.getElementById('dwMeDelPw')).then(function (r) {
           if (r.error) return /invalid|credential/i.test(r.error.message || '') ? 'pw' : 'net';
           return c.rpc('dw_delete_me').then(function (d) {
             if (d.error) return /function|not found|PGRST202|schema cache/i.test(String(d.error.message || '') + String(d.error.code || '')) ? 'nofn' : 'net';
@@ -286,7 +296,7 @@
     meEl('dwMeDelNo').onclick = function () { meEl('dwMeDelBox').hidden = true; meEl('dwMeDelOpen').hidden = false; meEl('dwMeDelPw').value = ''; meMsg('dwMeDelMsg', ''); };
     meEl('dwMeDelBox').addEventListener('submit', function (e) {
       e.preventDefault();
-      var b = meEl('dwMeDelGo'), pw = meEl('dwMeDelPw').value;
+      var b = meEl('dwMeDelGo'), pw = pwv(meEl('dwMeDelPw'));
       if (!pw) { meMsg('dwMeDelMsg', '비밀번호를 입력하십시오.', true); return; }
       b.disabled = true; b.textContent = '탈퇴하는 중…';
       acct.deleteMe(pw).then(function (r) {
@@ -351,7 +361,7 @@
     return authMsg(e, false).replace('로그인하지', '바꾸지');
   }
   function mePw() {
-    var u = acct.user(), p0 = meEl('dwMePw0').value, p1 = meEl('dwMePw1').value, p2 = meEl('dwMePw2').value, b = meEl('dwMePwGo');
+    var u = acct.user(), p0 = pwv(meEl('dwMePw0')), p1 = pwv(meEl('dwMePw1')), p2 = pwv(meEl('dwMePw2')), b = meEl('dwMePwGo');
     if (!p0) { meMsg('dwMePwMsg', '지금 비밀번호를 입력하십시오.', true); meEl('dwMePw0').focus(); return; }
     if (p1.length < 6) { meMsg('dwMePwMsg', '새 비밀번호는 6자 이상으로 입력하십시오.', true); meEl('dwMePw1').focus(); return; }
     if (p1 !== p2) { meMsg('dwMePwMsg', '새 비밀번호 확인이 다릅니다.', true); meEl('dwMePw2').focus(); return; }
@@ -359,7 +369,7 @@
     if (navigator.onLine === false) { meMsg('dwMePwMsg', '인터넷에 연결한 뒤 바꿔 주십시오.', true); return; }
     b.disabled = true; meMsg('dwMePwMsg', '바꾸는 중…');
     getClient().then(function (c) {
-      return c.auth.signInWithPassword({ email: u.email, password: p0 }).then(function (r) {
+      return pwSign(c, u.email, p0, meEl('dwMePw0')).then(function (r) {
         if (r.error) return Promise.reject({ cur: true, e: r.error });
         return c.auth.updateUser({ password: p1 });
       }).then(function (r) { if (r.error) return Promise.reject({ e: r.error }); });
@@ -425,7 +435,7 @@
     box.querySelector('#gtOut').onclick = function () { this.disabled = true; acct.logout(); };
     f.addEventListener('submit', function (e) {
       e.preventDefault();
-      var a = n1.value, b = n2.value;
+      var a = pwv(n1), b = pwv(n2);
       if (a.length < 6) { err.textContent = '새 비밀번호는 6자 이상으로 입력하십시오.'; n1.focus(); return; }
       if (a !== b) { err.textContent = '비밀번호 확인이 다릅니다.'; n2.focus(); return; }
       if (a === PW0) { err.textContent = '초기 비밀번호(' + PW0 + ')와 다른 비밀번호로 해 주십시오.'; n1.focus(); return; }

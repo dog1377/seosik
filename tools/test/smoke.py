@@ -185,27 +185,42 @@ def main():
                 p.locator('#p-home [data-hk="list"]').click(); p.wait_for_timeout(300)   # 행사 목록 전체 보기
                 if p.evaluate("[db.tab, document.getElementById('tnSubRow').hidden, !!(document.getElementById('dwHomeBtn')||{}).offsetParent]") != ['list', True, True]:
                     problems.append(f'{tag}: 첫 화면 「행사 목록 전체 보기」 → 행사 목록(「‹ 홈」 있음)이 아님')
-                # 왼쪽 메뉴 (2026.11.25 B안): ☰ → 왼쪽에서 열림 · 묶음 · 정산할 행사 → 행사 목록(정산할 것만)
+                # 왼쪽 메뉴 (2026.12.13 3안): ☰ → 맨 위 고정 홈 화면 · 업무 순서 번호 줄 5개 · 나머지 큰 칸 · 정산할 행사 → 행사 목록(정산할 것만)
                 p.click('#dwSideBtn'); p.wait_for_timeout(350); look(p, f'funeral_side_{tag}')
-                got = p.evaluate("[document.documentElement.classList.contains('dsn-open'), [...document.querySelectorAll('#dwSide .dsn-h span')].map(x=>x.textContent).join(' '), document.getElementById('dwSide').inert]")
-                if got != [True, '행사 업무 정산 · 봉투 화장예약 서식 배송 파트 · 자료', False]:
-                    problems.append(f'{tag}: ☰ 왼쪽 메뉴가 다름 [열림, 묶음, 막힘] = {got}')
+                got = p.evaluate("[document.documentElement.classList.contains('dsn-open'), !!document.querySelector('#dwSide .dsn-pin [data-dsn=\"home\"]'), [...document.querySelectorAll('#dwSide .dsn-f')].map(x=>x.querySelector('.dsn-no').textContent+x.querySelector('.dsn-ft').textContent).join(' '), [...document.querySelectorAll('#dwSide .dsn-t span')].map(x=>x.textContent).join(' '), document.getElementById('dwSide').inert]")
+                if got != [True, True, '1행사 등록 2행사 목록 3장례일정표 4정산할 행사 5봉투정리', '화장예약 정산 카톡 검사 서식 배송 파트 · 자료', False]:
+                    problems.append(f'{tag}: ☰ 왼쪽 메뉴가 다름 [열림, 홈 고정, 번호 줄, 큰 칸, 막힘] = {got}')
+                p.click('#dwSide [data-dsn-t="share"]'); p.wait_for_timeout(250)   # 큰 칸을 누르면 그 아래에 메뉴 (하나만)
+                got = p.evaluate("[[...document.querySelectorAll('#dwSide .dsn-pan [data-dsn]')].map(a=>a.dataset.dsn).join(','), document.querySelectorAll('#dwSide .dsn-pan').length]")
+                if got != ['board,team,bstatus,bpeople,docs', 1]:
+                    problems.append(f'{tag}: 왼쪽 메뉴 「파트 · 자료」 칸을 눌렀을 때 메뉴가 다름 {got}')
                 p.click('#dwSide [data-dsn="todo"]'); p.wait_for_timeout(350)
                 if p.evaluate("[db.tab, LV.st, document.documentElement.classList.contains('dsn-open')]") != ['list', 'todo', False]:
                     problems.append(f'{tag}: 왼쪽 메뉴 「정산할 행사」 → 행사 목록(정산할 것)이 아님')
-                # 행사를 누르면 그 행사의 일 (B안): 행사 화면 위 6칸 · 왼쪽 메뉴 「지금 보는 행사」
+                # 행사를 누르면 그 행사의 일 (B안): 행사 화면 위 6칸
                 p.evaluate("LV.st=''; listSave(); setTab('input')"); p.wait_for_timeout(300)
                 got = p.evaluate("[...document.querySelectorAll('#caseSteps [data-ctab]')].map(b=>b.dataset.ctab).join(',')")
                 if got != 'input,out,sched,poster,settle,envelopes':
                     problems.append(f'{tag}: 행사 화면 「이 행사의 일」 칸이 다름 {got}')
                 p.click('#caseSteps [data-ctab="sched"]'); p.wait_for_timeout(350)
-                p.click('#dwSideBtn'); p.wait_for_timeout(350)
-                got = p.evaluate("[db.tab, !document.getElementById('dwSideCase').hidden, (document.querySelector('#dwSideCase [aria-current]')||{}).textContent||'']")
-                if got[:2] != ['sched', True] or not got[2].startswith('보고서'):
-                    problems.append(f'{tag}: 행사 칸 「보고서」 · 왼쪽 메뉴 지금 보는 행사가 다름 {got}')
-                p.click('#dwSide [data-dsn-case="settle"]'); p.wait_for_timeout(350)
+                if p.evaluate('db.tab') != 'sched':
+                    problems.append(f'{tag}: 행사 칸 「보고서」를 눌러도 보고서가 아님')
+                p.click('#caseSteps [data-ctab="settle"]'); p.wait_for_timeout(350)
                 if p.evaluate('db.tab') != 'settle':
-                    problems.append(f'{tag}: 왼쪽 메뉴 지금 보는 행사 「정산」을 눌러도 정산이 아님')
+                    problems.append(f'{tag}: 행사 칸 「정산」을 눌러도 정산이 아님')
+                # 정산 마무리 막대 (2026.12.13 3안): 정산 카톡 복사 → 정산 완료 → 행사 종결 — 끝나면 원래대로 되돌림(같은 계정을 화면 크기마다 다시 씀)
+                p.evaluate("db.cur=(db.cases.find(c=>settleStatus(c).k==='open')||db.cases[0]).id; delete S(curCase()).copyAt; save(); renderCaseSel(); setTab('settle'); wzGo('done')"); p.wait_for_timeout(400)
+                fin = "[...document.querySelectorAll('#p-settle [data-fin-bar] [data-fin]')].map(b=>b.textContent).join('|')"
+                got = [p.evaluate(fin)]
+                p.click('#p-settle [data-fin="copy"]'); p.wait_for_timeout(250); got.append(p.evaluate(fin))
+                p.click('#p-settle .fin-btns .btn.primary'); p.wait_for_timeout(400); got.append(p.evaluate(fin)); got.append(p.evaluate("settleStatus(curCase()).k"))
+                look(p, f'funeral_settle_fin_{tag}')
+                if p.evaluate("!!document.querySelector('.dwc-bg')"): p.keyboard.press('Escape'); p.wait_for_timeout(300)
+                if got != ['정산 카톡 복사', '다시 복사|정산 완료', '다시 복사|행사 종결', 'sent']:
+                    problems.append(f'{tag}: 정산 마무리 막대 순서가 다름 {got}')
+                p.evaluate("(()=>{ const c=curCase(), s=S(c); delete s.sentAt; delete s.sentWon; delete s.copyAt; c.updated=Date.now(); save(); setTab('home'); })()"); p.wait_for_timeout(300)
+                if not p.evaluate("!!document.querySelector('#p-home [data-home-sent]')"):
+                    problems.append(f'{tag}: 첫 화면 「정산 남음」 줄에 「정산 완료」 버튼이 없음')
                 # 1~5단계 (2026.11.13): 자주 쓰는 기능 「행사 보고서」 → 이번 달 행사 고르기 → 그 행사의 행사 보고서
                 p.evaluate("setTab('home')"); p.wait_for_timeout(200); p.evaluate("homeGo('p-sched')"); p.wait_for_timeout(400)
                 got = p.evaluate("[!document.getElementById('cpBg').hidden, document.getElementById('cpTitle').textContent, cpMonth===seoulToday().slice(0,7)||!db.cases.some(c=>caseMonth(c)===seoulToday().slice(0,7))]")
@@ -214,7 +229,7 @@ def main():
                 p.locator('#cpList [data-cp]').first.click(); p.wait_for_timeout(400)
                 if p.evaluate("[db.tab, document.getElementById('cpBg').hidden]") != ['sched', True]:
                     problems.append(f'{tag}: 행사를 골랐는데 행사 보고서로 안 감')
-                p.evaluate("dwSide.open('ship')"); p.wait_for_timeout(350)   # 접혀 있던 묶음은 열면서 펼침
+                p.evaluate("dwSide.open('ship')"); p.wait_for_timeout(350)   # 그 큰 칸을 열면서 메뉴
                 p.click('#dwSide [data-dsn="dnew"]'); p.wait_for_timeout(350)
                 if p.evaluate("[db.tab, !!dvCur(), window.dwDrawer.key()==='dv:'+db.shipCur]") != ['deliv', True, True]:   # 새 배송 = 서랍이 열림 (2026.11.14)
                     problems.append(f'{tag}: 왼쪽 메뉴 「새 배송」을 눌렀는데 새 배송이 안 됨')
@@ -233,14 +248,18 @@ def main():
                     problems.append(f'{tag}: 「‹ 설정」을 눌러도 설정 목록으로 안 감')
             if w >= 700:   # 왼쪽 메뉴 (2026.11.25 B안): 1100px 이상 늘 보임, 700~1099px 아이콘 줄 + 누르면 펼침
                 p.evaluate("setTab('input')"); p.wait_for_timeout(300)
-                got = p.evaluate("[getComputedStyle(document.getElementById('dwSide')).visibility, !!document.querySelector('.dsn-rail')&&getComputedStyle(document.querySelector('.dsn-rail')).display!=='none', !document.getElementById('dwSideCase').hidden, document.querySelectorAll('#caseSteps [data-ctab]').length, getComputedStyle(document.getElementById('topNav').querySelector('.tn-main-row')).display]")
-                want = ['visible' if w >= 1100 else 'hidden', w < 1100, True, 6, 'none']
+                got = p.evaluate("[getComputedStyle(document.getElementById('dwSide')).visibility, !!document.querySelector('.dsn-rail')&&getComputedStyle(document.querySelector('.dsn-rail')).display!=='none', [...document.querySelectorAll('.dsn-rail [data-dsn-rail]')].map(a=>a.dataset.dsnRail).join(','), document.querySelectorAll('#caseSteps [data-ctab]').length, getComputedStyle(document.getElementById('topNav').querySelector('.tn-main-row')).display]")
+                want = ['visible' if w >= 1100 else 'hidden', w < 1100, 'home,new,list,poster,todo,envelopes', 6, 'none']
                 if got != want:
-                    problems.append(f'{tag}: 넓은 화면 왼쪽 메뉴가 다름 [메뉴 보임, 아이콘 줄, 지금 보는 행사, 행사 칸 수, 예전 메뉴 줄] = {got}')
+                    problems.append(f'{tag}: 넓은 화면 왼쪽 메뉴가 다름 [메뉴 보임, 아이콘 줄, 아이콘 줄 칸, 행사 칸 수, 예전 메뉴 줄] = {got}')
                 if w < 1100:
-                    p.click('.dsn-rail [data-dsn-open="money"]'); p.wait_for_timeout(350); look(p, f'funeral_rail_open_{tag}')
-                    if p.evaluate("[document.documentElement.classList.contains('dsn-open'), document.querySelector('[data-dsn-h=\"money\"]').getAttribute('aria-expanded')]") != [True, 'true']:
-                        problems.append(f'{tag}: 아이콘 줄 「정산」을 눌러도 메뉴가 안 펼쳐짐')
+                    p.click('.dsn-rail [data-dsn-rail="todo"]'); p.wait_for_timeout(350)
+                    if p.evaluate("[db.tab, LV.st]") != ['list', 'todo']:
+                        problems.append(f'{tag}: 아이콘 줄 「정산」을 눌러도 정산할 행사가 아님')
+                    p.evaluate("LV.st=''; listSave(); setTab('input')"); p.wait_for_timeout(250)
+                    p.click('.dsn-rail [data-dsn-open=""]'); p.wait_for_timeout(350); look(p, f'funeral_rail_open_{tag}')
+                    if not p.evaluate("document.documentElement.classList.contains('dsn-open')"):
+                        problems.append(f'{tag}: 아이콘 줄 ☰ 를 눌러도 메뉴가 안 열림')
                     p.keyboard.press('Escape'); p.wait_for_timeout(300)
                     if p.evaluate("document.documentElement.classList.contains('dsn-open')"):
                         problems.append(f'{tag}: Esc 로 왼쪽 메뉴가 안 닫힘')

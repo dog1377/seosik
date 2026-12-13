@@ -720,13 +720,6 @@ body.tp-open .toast{top:calc(16px + env(safe-area-inset-top,0px));bottom:auto}
 .lg-off{display:grid;gap:3px;padding:10px 14px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
 .lg-off b{font-weight:600;color:var(--ink-2,var(--ink))}
 .lg-none{margin:0;padding:14px;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line)}
-.settle-bar{position:sticky;bottom:calc(var(--nav-h) + 10px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;align-items:center;gap:10px;padding:7px 7px 7px 16px;border-radius:16px;background:var(--accent);color:var(--accent-ink);box-shadow:0 8px 26px rgba(15,25,40,.2)}
-#p-settle>.settle-bar{grid-column:1/-1}
-.sb-sum{flex:1;min-width:0;display:grid;text-align:left;background:none;border:0;padding:0;color:inherit;cursor:pointer;font:inherit}
-.sb-sum small{font-size:11.5px;opacity:.82}
-.sb-sum b{font-size:19px;font-variant-numeric:tabular-nums;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body:has(#p-settle:not([hidden]) .settle-bar) .toast{bottom:calc(var(--nav-h) + 86px + env(safe-area-inset-bottom,0px))}
-.settle-bar .btn{flex:none;background:var(--accent-ink);color:var(--accent);border:0;min-height:44px;font-weight:700;padding:0 14px}
 .must{margin:0;padding:10px 12px;border-radius:10px;background:var(--warn-soft);color:var(--warn);font-size:13.5px;font-weight:600;line-height:1.55}
 .lbl-sub{font-size:11.5px;font-weight:400;color:var(--muted)}
 .urn-calc .tot.minus b{color:var(--warn)}
@@ -740,8 +733,6 @@ body:has(#p-settle:not([hidden]) .settle-bar) .toast{bottom:calc(var(--nav-h) + 
 #autoMinus:empty{display:none}
 .lg-total.neg{background:var(--warn-soft)}
 .lg-total.neg b{color:var(--warn)}
-.settle-bar.neg{background:var(--warn);color:#fff}
-.settle-bar.neg .btn{background:#fff;color:var(--warn)}
 .def-alert{display:grid;gap:2px;width:100%;text-align:left;border:1px solid var(--warn);background:var(--warn-soft);color:var(--warn);border-radius:12px;padding:11px 14px;font:inherit;cursor:pointer}
 .def-alert b{font-size:14.5px}
 .def-alert span{font-size:12.5px}
@@ -803,7 +794,6 @@ body.split #p-settle{grid-template-columns:minmax(0,1fr) minmax(360px,42%);colum
 body.split #p-settle>.sp-main{display:grid;gap:16px;grid-column:1;min-width:0}
 body.split #p-settle>.sp-side{display:grid;gap:16px;grid-column:2;position:sticky;top:calc(var(--ab-h) + var(--tn-h,0px) + 14px + env(safe-area-inset-top,0px));max-height:calc(100dvh - var(--ab-h) - var(--tn-h,0px) - var(--nav-h) - 28px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;padding:2px 4px 8px 2px;scrollbar-width:thin;min-width:0}
 body.split #p-settle>.sp-main>*,body.split #p-settle>.sp-side>*{grid-column:auto}
-body.split #p-settle .settle-bar{display:none}
 @media (min-width:1200px){ body.split .ab-in{max-width:1480px} }
 @media (min-width:1760px){ body.split #inputGrid{grid-template-columns:repeat(2,minmax(0,1fr))} }
 body.split[data-tab="input"] #p-out .text-out{resize:none;overflow:hidden}
@@ -886,7 +876,6 @@ body.split[data-tab="input"] #p-out .text-out{resize:none;overflow:hidden}
 #p-settle.wz-on .wz{grid-template-rows:auto auto 1fr;min-height:calc(100dvh - var(--ab-h) - var(--tn-h,0px) - var(--nav-h) - 22px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
 #p-settle.wz-on .wz-stage{align-self:start}
 body.split #p-settle.wz-on>.sp-side{display:grid}
-body.split #p-settle .wz .settle-bar{display:flex}
 @keyframes wzPop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.wz-total{animation:none!important}}
 @media (max-width:380px){.wz-item-h .seg{width:128px}.wz-q{font-size:21px}}
@@ -1056,10 +1045,8 @@ body[data-tab="list"] .page-intro,body[data-tab="list"] #newCase{display:none!im
 /* 공통 틀(제목 줄 · 요약 카드 · 검색 · 목록 · 서랍 내용)은 src/list-kit.html (2026.11.14, 세 화면이 같이 씀) */
 @media (max-width:699px){ #p-list{gap:16px;padding-bottom:24px} }
 /* 정산 화면 「보냄」 줄 (정산 확인 화면) */
-.wz-sent-btn{min-height:50px;font-size:15px}
 .wz-sent{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:6px;font-size:14px;font-weight:600}
 .wz-sent.warn{border-color:var(--warn);color:var(--warn);background:var(--warn-soft)}
-.wz-sent-note{margin:0;font-size:13.5px;color:var(--muted);text-align:center}
 </style>
 </head>
 <body>
@@ -4039,7 +4026,7 @@ function setSent(c,on){
   const s=S(c);
   if(on){ s.sentAt=new Date().toISOString(); s.sentWon=settleCalc(c).sendWon; } else { delete s.sentAt; delete s.sentWon; }
   c.updated=Date.now(); save(); dirty=true;
-  if(db.tab==='settle') renderSettle(); else if(db.tab==='list') renderList();
+  if(db.tab==='settle') renderSettle(); else if(db.tab==='list') renderList(); else if(db.tab==='home') renderHome();
   paintSteps();
   try{ renderCaseSel(); }catch(e){}
   if(on&&window.dwUndo) window.dwUndo('정산 완료로 표시했습니다',()=>setSent(c,false)); else toast(on?'정산 완료로 표시했습니다':'정산 완료 표시를 취소했습니다');
@@ -4072,16 +4059,39 @@ document.addEventListener('click',e=>{
 function sentRow(c){
   const st=settleStatus(c);
   if(st.k==='none') return '';
-  if(st.k==='minus') return `<p class="wz-sent-note">차감 대기 행사입니다. 수익이 충분한 다른 행사 정산에서 차감하십시오.</p>${minusOutForm()}`;
+  if(st.k==='minus') return minusOutForm();
   if(st.k==='cleared') return st.out?minusOutDone(st.out):`<div class="wz-sent on"><span>✓ ${esc(caseTag(st.by))} 정산에서 차감했습니다</span></div>`;
-  if(st.k==='sent'||st.k==='changed') return `<div class="wz-sent on${st.k==='changed'?' warn':''}"><span>✓ ${sentDay(st.at)} 정산 완료${st.k==='changed'?` · 정산 후 금액이 바뀌었습니다(정산 당시 ${wonStr(st.was)||'0원'})`:''}</span><button class="btn sm" type="button" data-sent="${st.k==='changed'?'on':'off'}">${st.k==='changed'?'지금 금액으로 다시 완료':'완료 취소'}</button></div>`;
-  return `<button class="btn wz-sent-btn" type="button" data-sent="on">정산 카톡을 보냈으면 · 정산 완료로 표시</button>`;
+  if(st.k==='sent') return `<div class="wz-sent on"><span>✓ ${sentDay(st.at)} 정산 완료</span><button class="btn sm" type="button" data-sent="off">완료 취소</button></div>`;
+  if(st.k==='changed') return `<div class="wz-sent on warn"><span>${sentDay(st.at)} 정산 완료 뒤 금액이 바뀌었습니다 (정산 당시 ${wonStr(st.was)||'0원'})</span></div>`;
+  return '';
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest&&e.target.closest('[data-sent]'); if(!b) return;
   const c=db.cases.find(x=>x.id===(b.dataset.case||db.cur)); if(!c) return;
   if(b.dataset.sent==='off'){ arm(b,'완료 취소',()=>setSent(c,false),{title:'정산 완료 표시를 취소하시겠습니까?',body:'정산 상태가 「정산 대기」로 돌아갑니다.',ok:'완료 취소',danger:false}); return; }
   setSent(c,true);
+});
+/* 정산 마무리 막대 (2026.12.13 사용자 「정산완료버튼이 잘 안보여서 직원들이 전부다 정산대기로 떠있음 · 순서대로 정산완료하고 종결까지 자연스럽게」 → 시안 3안)
+   정산 확인 화면(한 단계씩) · 모두 보기 맨 아래에 붙어 있는 막대: ① 카톡 복사 → ② 정산 완료(차감 대기 행사는 「차감」) → ③ 종결.
+   큰 버튼 하나가 차례대로 「정산 카톡 복사」 → 「정산 완료」 → 「행사 종결」로 바뀜. 복사했는지는 case.s.copyAt(복사한 때 ms, 새 칸 · 추가만). 종결한 행사에는 안 보임 */
+function finState(c){ const st=settleStatus(c), s=S(c), done=st.k==='sent'||st.k==='cleared'; return {st, done, copied:done||!!s.copyAt}; }
+function finBarIn(c){
+  const {st,done,copied}=finState(c), minus=st.k==='minus'||st.k==='cleared', step3=copied&&(done||minus||st.k==='none');
+  const li=(ok,cur,n,l)=>`<li class="${ok?'done':cur?'cur':''}"${cur?' aria-current="step"':''}><i aria-hidden="true">${ok?'✓':n}</i>${esc(l)}</li>`;
+  const btn=(k,l,pri)=>`<button class="btn${pri?' primary':''}" type="button" data-fin="${k}">${esc(l)}</button>`;
+  const main=!copied?btn('copy','정산 카톡 복사',1):(st.k==='open'||st.k==='changed')?btn('sent','정산 완료',1):btn('close','행사 종결',1);
+  return `<ol class="fin-steps" aria-label="정산 마무리">${li(copied,!copied,1,'카톡 복사')}${li(done,copied&&!done&&!step3,2,minus?'차감':'정산 완료')}${li(false,step3,3,'종결')}</ol>`
+    +`<div class="fin-btns">${copied?btn('copy','다시 복사',0):''}${main}</div>`;
+}
+function finBar(c){ return !c||c.closed?'':`<div class="fin-bar" data-fin-bar>${finBarIn(c)}</div>`; }
+function finPaint(c){ c=c||curCase(); document.querySelectorAll('#p-settle [data-fin-bar]').forEach(b=>{ if(!c||c.closed) b.remove(); else b.innerHTML=finBarIn(c); }); }
+function finCopied(c){ if(!c||c.closed) return; const s=S(c); if(!s.copyAt){ s.copyAt=Date.now(); c.updated=Date.now(); save(); dirty=true; } finPaint(c); }
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-fin]'); if(!b) return; const c=curCase(); if(!c) return;
+  const k=b.dataset.fin;
+  if(k==='copy'){ copyFrom($('#settleText'),'정산 카톡을 복사했습니다'); finCopied(c); const n=document.querySelector('#p-settle [data-fin-bar] .btn.primary'); if(n) n.focus({preventScroll:true}); return; }
+  if(k==='sent'){ setSent(c,true); return; }
+  if(k==='close'){ setClosed(c,true); }
 });
 /* 행사 목록 (탭 list, 화면 #p-list) */
 let LV=Object.assign({month:null,q:'',co:'',st:'',sort:'no'},db.listPrefs||{},{month:null});   /* month: null = 이번 달, '' = 전체 기간 — 앱을 열 때는 늘 이번 달 (2026.11.13 사용자 「11월이면 11월 행사만, 10월까지 보일 필요 없음」) */
@@ -5687,9 +5697,9 @@ function wzScreen(c,id){
     <p class="calc mgr-keep" id="mgrKeep" hidden></p>${go()}`; }
   else if(x.kind==='def') body=`<div class="def-body" id="defBody"></div>${go()}`;
   else if(x.kind==='done'){ if(settleCalc(c).sendWon<0) q='이 행사는 차감 대기입니다';
-    body=stepBody('done',c,false)+`<button class="btn primary wz-go" type="button" data-wz-copy>정산 카톡 복사</button>`+sentRow(c)
+    body=stepBody('done',c,false)+sentRow(c)
       +(fs=>fs.length?`<div class="wz-rc-row${fs.length>1?' two':''}">${fs.map(fm=>`<button class="btn" type="button" data-rc-copy="${fm.kind}">${fm.title} 복사</button>`).join('')}</div>`:'')(rcptForms(c))
-      +stepNextHTML('settle'); }
+      +stepNextHTML('settle')+finBar(c); }
   if(x.kind!=='done' && wzFromDone.has(c.id)) body+=`<button class="btn wz-go wz-go2" type="button" data-wz-to="done">확인 화면으로 돌아가기</button>`;
   return `<div class="wz-card" data-scr="${x.id}"><div class="wz-head"><h2 class="wz-q" tabindex="-1">${esc(q)}</h2>${sub?`<p class="wz-sub${x.warn?' warn':''}">${sub}</p>`:''}</div>${body}</div>`;
 }
@@ -5990,7 +6000,7 @@ function renderSettle(){
     ${GRP.map(st=>`<div class="sec${st.id==='def'?' settle-wide':''}" ${st.id==='def'?'id="defSec"':''}><div class="sec-head"><h2>${esc(st.t)}</h2>${sChip(st.chip)}</div><div class="fields">${stepBody(st.id,c,true)}</div></div>`).join('')}`;
   el.innerHTML=`
   <div class="settle-wide" id="defAlert"></div>
-  <div class="sp-main">${main}${wiz?'':stepNextHTML('settle')}</div>
+  <div class="sp-main">${main}${wiz?'':stepNextHTML('settle')+finBar(c)}</div>
   <div class="sp-side">
   <div class="out-tabs settle-wide" id="settleTabs" role="tablist" aria-label="정산 결과 고르기"><button type="button" role="tab" data-sv-tab="kakao">정산 카톡</button><button type="button" role="tab" data-sv-tab="rcpt">영수증</button><button type="button" role="tab" data-sv-tab="ledger">계산서 · 봉투</button><button type="button" role="tab" data-sv-tab="comm">수당</button></div>
   <div class="sec settle-wide" id="ledgerSec" data-sv="ledger"><div class="sec-head"><h2>보내는금액 계산서</h2></div><div class="fields">
@@ -6012,7 +6022,7 @@ function renderSettle(){
   <div class="out" data-sv="comm"><div class="out-head"><h2>수당 정산<small>내 몫</small></h2><button class="btn primary" id="copyComm" type="button">복사</button></div>
     <textarea class="text-out" id="commText" rows="20" aria-label="수당 정산"></textarea></div>
   </div>
-  ${wiz?'':`<div class="settle-bar" id="settleBar"><button type="button" class="sb-sum" id="sbJump" aria-label="보내는금액 계산서로 이동"><small id="sbLabel">보내는금액</small><b id="sbSend">0원</b></button><button class="btn" type="button" id="sbCopy">정산 카톡 복사</button></div>`}`;
+`;
   if(wiz) wzChrome(c);
   updSettle();
   lockPaint();
@@ -6124,10 +6134,10 @@ function updSettle(skipDef){
     wres.hidden=!h; wres.innerHTML=h; }
   wzGoLabel(c);
   const wt=$('#wzTotal'); if(wt){ wt.classList.toggle('neg',d.sendWon<0); $('#wzSend').textContent=d.send||'0원';
-    $('#wzSendNote').textContent=d.sendWon<0?'수익이 충분한 다른 행사 정산에서 차감하십시오':String(s.sendOverride||'').trim()?`직접 입력한 금액 · 자동 계산 ${wonStr(d.auto)||'0원'}`:'아래 「카톡 복사」를 눌러 보내십시오'; }
+    $('#wzSendNote').textContent=d.sendWon<0?'수익이 충분한 다른 행사 정산에서 차감하십시오':String(s.sendOverride||'').trim()?`직접 입력한 금액 · 자동 계산 ${wonStr(d.auto)||'0원'}`:''; }
   const wr=$('#wzReview'); if(wr) wr.innerHTML=wzReview(c,d);
   const bs=$('#wzBasicState'); if(bs){ const miss=[['행사번호',d.f.eventNo],['장소',d.f.place],['도우미',d.f.helperNone||d.f.helper],['차량',d.f.vehNone||d.f.vehType||d.f.vehCo],['상복',d.f.mournNone||d.f.mournBrand],['장지',d.v['장지']]].filter(x=>!String(x[1]||'').trim()).map(x=>x[0]); bs.textContent=miss.length?`비어 있음: ${miss.join(' · ')}`:'모두 채움'; bs.classList.toggle('miss',!!miss.length); }
-  const bar=$('#settleBar'); if(bar){ bar.classList.toggle('neg',d.sendWon<0); $('#sbLabel').textContent=d.sendWon<0?'보내는금액 · 차감 대기':'보내는금액'; $('#sbSend').textContent=d.send||'0원'; }
+  finPaint(c);
   const t=$('#settleText'); if(t) t.value=settleText(c);
   { const ow=$('#ovWarn'), ov=String(s.sendOverride||'').trim(); if(ow){ ow.hidden=!ov;   /* 직접 넣은 보내는금액은 금액을 고쳐도 그대로 → 눈에 띄게 (2026.11.25) */
       if(ov) ow.innerHTML=`보내는금액을 직접 넣어 <b>${esc(d.send)}</b>로 나갑니다. 금액을 고쳐도 보내는금액은 바뀌지 않습니다. 자동 계산은 ${esc(wonStr(d.auto)||'0원')}입니다. <button class="btn sm" type="button" data-ov-clear>자동 계산으로</button>`; } }
@@ -6202,7 +6212,6 @@ $('#p-settle').addEventListener('click',e=>{
   if(b.hasAttribute('data-later-go')){ laterGo(c); return; }
   if(b.dataset.wzTo){ const to=b.dataset.wzTo==='__first'?scrFirst(c):b.dataset.wzTo; if(wzAt(c)==='done'&&to!=='done') wzFromDone.add(c.id); wzGo(to); return; }
   if(b.hasAttribute('data-wz-end')){ wzPos.set(c.id,'done'); wzFromDone.delete(c.id); setSettleMode('wizard'); return; }
-  if(b.hasAttribute('data-wz-copy')){ copyFrom($('#settleText'),'정산 카톡을 복사했습니다'); return; }
   if(b.dataset.rcCopy){ const k=b.dataset.rcCopy, fm=rcptForms(c).find(x=>x.kind===k), ta=$('#rcText_'+k); if(!fm) return;
     const msg=`${fm.title} 양식을 복사했습니다`;
     if(ta&&!$('#rcBox_'+k).hidden) copyFrom(ta,msg); else copyText(fm.text,msg); return; }
@@ -6237,7 +6246,7 @@ $('#p-settle').addEventListener('click',e=>{
   if(b.dataset.exQuick!==undefined){ const x={id:uid(),text:b.dataset.exQuick,amt:'',pay:exPay0(c)}; s.extras.push(x); touched(); renderSettle(); const el=document.querySelector(`[data-ex="${x.id}"][data-exf="text"]`); if(el){ el.focus(); el.setSelectionRange(el.value.length,el.value.length); } return; }
   if(b.dataset.miQuick!==undefined){ const x={id:uid(),who:'',amt:'',memo:b.dataset.miQuick}; (s.minus||(s.minus=[])).push(x); touched(); renderSettle(); const el=document.querySelector(`[data-mi="${x.id}"][data-mif="${x.memo?'amt':'memo'}"]`); if(el) el.focus(); return; }
   if(b.id==='openEnvelope'||b.dataset.act==='openEnv'){openCurrentEnvelope();return;}
-  if(b.id==='copySettle'){ copyFrom($('#settleText'),'정산 카톡을 복사했습니다'); return; }
+  if(b.id==='copySettle'){ copyFrom($('#settleText'),'정산 카톡을 복사했습니다'); finCopied(c); return; }
   if(b.hasAttribute('data-ov-clear')){ const was=s.sendOverride; s.sendOverride=''; document.querySelectorAll('#p-settle [data-s="sendOverride"]').forEach(x=>{ x.value=''; const bx=x.closest('.amt'); if(bx){ bx.querySelector('.amt-u').textContent=amtUnit(''); const r=bx.nextElementSibling; if(r&&r.classList.contains('amt-r')) r.textContent=amtRead(''); } });
     touched(); updSettle(); if(window.dwUndo) window.dwUndo('직접 넣은 보내는금액을 지웠습니다',()=>{ s.sendOverride=was; touched(); renderSettle(); }); return; }
   if(b.id==='copyComm'){ copyFrom($('#commText'),'수당 정산을 복사했습니다'); return; }
@@ -6253,8 +6262,6 @@ $('#p-settle').addEventListener('click',e=>{
     const after=settleCalc(c).sendWon; toast(after<0?`이 정산의 보내는금액도 ${wonStr(after)}입니다. 수익이 더 큰 행사에서 차감하십시오`:`${caseTag(src)} ${wonStr(w)}을 이 정산에서 차감합니다`); return; }
   if(b.dataset.carryDel){ s.carry=(s.carry||[]).filter(r=>r.id!==b.dataset.carryDel); touched(); updSettle(); toast('차감을 취소했습니다. 다시 「차감 대기 행사」에 나옵니다'); return; }
   if(b.dataset.carryFix){ const r=(s.carry||[]).find(x=>x.id===b.dataset.carryFix), src=r&&db.cases.find(x=>x.id===r.from); if(r&&src){ r.won=settleCalc(src).sendWon; touched(); updSettle(); } return; }
-  if(b.id==='sbCopy'){ copyFrom($('#settleText'),'정산 카톡을 복사했습니다'); return; }
-  if(b.id==='sbJump'){ db.settleView='ledger'; applySettleView(curCase()); $('#ledgerSec')?.scrollIntoView({block:'center',behavior:'smooth'}); return; }
   if(b.dataset.act==='exAdd'){ const x={id:uid(),text:'',amt:'',pay:exPay0(c)}; s.extras.push(x); touched(); renderSettle(); const el=document.querySelector(`[data-ex="${x.id}"][data-exf="text"]`); if(el) el.focus(); }
 });
 
@@ -6928,7 +6935,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closes
 $('#caseClose').addEventListener('click',()=>{ const c=curCase(); if(c) setClosed(c,!c.closed); });
 function markStep(k,c){ c=c||curCase(); if(!c||c.closed) return; if(!c.steps||typeof c.steps!=='object') c.steps={}; if(c.steps[k]) return; c.steps[k]=Date.now(); c.updated=Date.now(); save(); dirty=true; paintSteps(); }
 /* ---------- 행사 화면 「이 행사의 일」 칸 (2026.11.25 사용자: 시안 B안 「행사를 누르면 그 행사의 입력 · 양식 · 보고서 · 장례일정표가 나오게」) ----------
-   행사 상자 바로 아래 6칸(행사 입력 · 양식 · 보고서 · 장례일정표 · 정산 · 봉투) + 칸마다 진행 상태 — 넓은 화면 · 휴대폰 모두. 왼쪽 메뉴 「지금 보는 행사」도 같은 칸(DW_SIDE_CASE).
+   행사 상자 바로 아래 6칸(행사 입력 · 양식 · 보고서 · 장례일정표 · 정산 · 봉투) + 칸마다 진행 상태 — 넓은 화면 · 휴대폰 모두. (예전 왼쪽 메뉴 「지금 보는 행사」는 2026.12.13 3안에서 없앰)
    장례일정표는 행사 기록과 따로 쓰지만(db.posterDoc), 행사에서 열었을 때 장례일정표가 비어 있으면 그 행사 값으로 채움. 봉투 = 봉투정리에서 그 행사 봉투를 엶 */
 const CASE_TABS=['input','out','sched','poster','settle'];
 const CTABS=[['input','행사 입력'],['out','양식'],['sched','보고서'],['poster','장례일정표'],['settle','정산'],['envelopes','봉투']];
@@ -6963,12 +6970,11 @@ function paintSteps(){
   if(window.dwSide) window.dwSide.paint();
 }
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-ctab]'); if(b) ctabGo(b.dataset.ctab); });
-/* 왼쪽 메뉴 (leader-gate-head.html window.dwSide) — 지금 메뉴 · 이 화면에서 여는 메뉴 · 지금 보는 행사 · 정산할 행사 수 */
+/* 왼쪽 메뉴 (leader-gate-head.html window.dwSide, 2026.12.13 3안) — 지금 메뉴 · 이 화면에서 여는 메뉴 · 정산할 행사 수 */
 window.DW_SIDE_CUR=()=>{ const t=db.tab, c=db.cases.length?curCase():null;
   if(CASE_TABS.includes(t)&&c) return '';
   return t==='list'?(LV.st==='todo'?'todo':'list'):t==='admin'?'set':t; };
 window.DW_SIDE_GO=k=>{
-  if(k.startsWith('case:')){ ctabGo(k.slice(5)); return true; }
   if(k==='home'){ setTab('home'); return true; }
   if(k==='list'){ LV.month=null; LV.st=''; LV.q=''; setTab('list'); return true; }
   if(k==='todo'){ LV.month=''; LV.st='todo'; LV.q=''; listSave(); setTab('list'); return true; }
@@ -6983,8 +6989,6 @@ window.DW_SIDE_GO=k=>{
   if(k==='board'){ goBoard(); return true; }
   if(k==='bstatus'||k==='bpeople'){ goBoard(k==='bstatus'?'status':'people'); return true; }
   return false; };
-window.DW_SIDE_CASE=()=>{ const c=db.cases.length?curCase():null; if(!c||!CASE_TABS.includes(db.tab)) return null;
-  return {t:caseTitle(c), s:caseSub(c), items:CTABS.map(([k,l])=>{ const [st,tone]=ctabState(c,k); return {k,l,st,tone,on:k===db.tab}; })}; };
 window.DW_SIDE_BADGE=()=>{ const used=carryUse(); let n=0; db.cases.forEach(c=>{ const k=settleStatus(c,used).k; if(k==='open'||k==='changed'||k==='minus') n++; }); return n?{todo:n+'건'}:{}; };
 /* 단계 화면 끝 「다음 단계」 */
 function stepNextHTML(from){
@@ -7105,15 +7109,25 @@ function dshCaseRow(c,used){   /* 진행 중인 행사 한 줄 (2026.11.23 사�
 }
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-case-close]'); if(!b) return; const c=db.cases.find(x=>x.id===b.dataset.caseClose); if(c&&!c.closed) setClosed(c,true); });
 /* 첫 화면 묶음 접기 · 펴기 (2026.11.25 사용자: 「섹션마다 아코디언식으로」 — 시안 B안). 펼친 것은 이 기기 localStorage dw-home-acc (새 값, 화면 모양만) */
-const HACC_KEY='dw-home-acc', HACC_DEF={prog:true,settle:true,quick:true,forms:false,share:false};
+const HACC_KEY='dw-home-acc', HACC_DEF={prog:true,settle:true,close:true,quick:true,forms:false,share:false};
 function haccGet(){ let a={}; try{ a=JSON.parse(localStorage.getItem(HACC_KEY)||'{}')||{}; }catch(e){} return Object.assign({},HACC_DEF,a); }
 function haccSet(k,v){ const a=haccGet(); a[k]=v; try{ localStorage.setItem(HACC_KEY,JSON.stringify(a)); }catch(e){} }
 const dshAcc=(k,t,n,body,foot)=>{ const on=!!haccGet()[k];
   return `<section class="dsh-acc dsh-card" aria-label="${esc(t)}"><button type="button" class="dsh-acc-h" data-hacc="${k}" aria-expanded="${on}" aria-controls="hacc-${k}"><b>${esc(t)}</b>${n?`<span class="dsh-acc-n num">${esc(n)}</span>`:''}<svg class="dsh-acc-c" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="dsh-acc-b" id="hacc-${k}"${on?'':' hidden'}>${body}${foot||''}</div></section>`; };
 document.addEventListener('click',e=>{ const h=e.target.closest&&e.target.closest('[data-hacc]'); if(!h) return; const on=h.getAttribute('aria-expanded')!=='true';
   h.setAttribute('aria-expanded',String(on)); const b=document.getElementById('hacc-'+h.dataset.hacc); if(b) b.hidden=!on; haccSet(h.dataset.hacc,on); });
-function dshSettleRow(c,st){
-  return `<button type="button" class="dsh-row dsh-press" data-hk="s:${esc(c.id)}"><span class="dsh-rt"><b>${esc(caseTitle(c,true))}</b><small>${esc(caseSub(c)||'정보 입력 전')}</small></span><span class="dsh-amt"><b class="num${st.won<0?' neg':''}">${esc(wonStr(st.won)||'0원')}</b><small class="st-${st.k}">${esc(st.t)}</small></span></button>`; }
+/* 첫 화면 「정산 남음」 · 「종결 전」 줄 (2026.12.13 3안): 줄을 누르면 그 행사 정산, 오른쪽 버튼 = 정산 완료(정산 대기 · 정산 후 변경) / 종결 */
+function dshSettleRow(c,st,close){
+  const f=c.f||{}, p=parseDT(f.depart), place=String(f.place||'').trim()||caseCoName(c);
+  const sub=close?[place,p&&`${p.mo}월\u00a0${pad(p.d)}일\u00a0발인`].filter(Boolean).map(esc).join(' · ')
+    :[esc(place),`<span class="num${st.won<0?' neg':''}">${esc(wonStr(st.won)||'0원')}</span>`].filter(Boolean).join(' · ');
+  const act=close?`<button type="button" class="dsh-act close" data-case-close="${esc(c.id)}" aria-label="${esc(caseTitle(c))} 행사 종결">종결</button>`
+    :st.k==='open'||st.k==='changed'?`<button type="button" class="dsh-act" data-home-sent="${esc(c.id)}" aria-label="${esc(caseTitle(c))} 정산 완료">정산 완료</button>`:'';
+  return `<div class="dsh-sw"><button type="button" class="dsh-row dsh-press" data-hk="s:${esc(c.id)}"><span class="dsh-rt"><b>${esc(caseTitle(c,true))}<span class="dsh-bd st-${st.k}">${esc(st.t)}</span></b><small>${sub}</small></span></button>${act}</div>`; }
+document.addEventListener('click',async e=>{ const b=e.target.closest&&e.target.closest('[data-home-sent]'); if(!b) return; const c=db.cases.find(x=>x.id===b.dataset.homeSent); if(!c) return;
+  const st=settleStatus(c);
+  if(window.dwConfirm&&!(await window.dwConfirm({title:'정산 완료로 표시하시겠습니까?',body:`${caseTitle(c)} · 보내는금액 ${wonStr(st.won)||'0원'}`,ok:'정산 완료',danger:false}))) return;
+  setSent(c,true); });
 function renderHome(){
   const el=$('#p-home'); if(!el) return;
   const {todo,opens,minus}=homeTodos(), {mm,dd,lastD,left}=ddInfo(), pct=Math.max(2,Math.round(dd/lastD*100)), used=carryUse();
@@ -7146,6 +7160,11 @@ function renderHome(){
     due.length?`<div class="dsh-list">${due.slice(0,8).map(([c,st])=>dshSettleRow(c,st)).join('')}</div>`
       :`<div class="dsh-empty"><b>남은 정산이 없습니다</b><small>모든 행사의 정산이 완료되었습니다.</small></div>`,
     due.length>8?`<button type="button" class="dsh-acc-more" data-hk="t-due">정산할 행사 ${due.length}건 모두 보기${dshChev()}</button>`:'');
+  /* 종결 전 = 정산은 끝났는데(정산 완료 · 차감 완료) 발인이 지나고 아직 종결 안 한 행사 */
+  const shut=db.cases.map(c=>[c,settleStatus(c,used)]).filter(([c,st])=>!c.closed&&!caseLive(c)&&(st.k==='sent'||st.k==='cleared'))
+    .sort((a,b)=>{ const da=String((a[0].f||{}).depart||''), dbb=String((b[0].f||{}).depart||''); return da<dbb?1:da>dbb?-1:(b[0].updated||0)-(a[0].updated||0); });
+  if(shut.length) h+=dshAcc('close','종결 전',`${shut.length}건`,`<div class="dsh-list">${shut.slice(0,8).map(([c,st])=>dshSettleRow(c,st,true)).join('')}</div>`,
+    shut.length>8?`<button type="button" class="dsh-acc-more" data-hk="t-shut">종결 전 ${shut.length}건 모두 보기${dshChev()}</button>`:'');
   /* 자주 쓰는 기능 — 처음엔 비어 있고 직접 고름 (db.homeQuick · 내 계정 설정에 같이 저장) */
   const cat=qkCatalog(), sel=(Array.isArray(db.homeQuick)?db.homeQuick:[]).map(k=>cat.find(x=>x.k===k)).filter(Boolean).slice(0,QK_MAX);
   const qk=q=>{ const inner=`<span class="dsh-qi t-${q.tone}" aria-hidden="true">${HIC(q.ic)}</span>${q.href?`<span class="dsh-qx" aria-hidden="true">${HIC('ext')}</span>`:''}<b class="dsh-ql">${esc(q.l)}</b>${q.s?`<small class="dsh-qs num${q.warn?' warn':''}">${esc(q.s)}</small>`:''}`;
@@ -7197,6 +7216,7 @@ function homeGo(k,btn){
     else { LV.month=''; LV.st=k==='t-open'?homeT.openSt:'minus'; LV.q=''; listSave(); setTab('list'); } return; }
   if(k.startsWith('s:')){ const c=db.cases.find(x=>x.id===k.slice(2)); if(!c) return; db.cur=c.id; save(); renderCaseSel(); setTab('settle'); return; }   /* 첫 화면 「정산 남음」 줄 → 그 행사 정산 */
   if(k==='t-due'){ window.DW_SIDE_GO('todo'); return; }
+  if(k==='t-shut'){ LV.month=''; LV.st='sent'; LV.q=''; listSave(); setTab('list'); return; }
   if(k==='t-later'){ const ids=homeT.later||[];   /* 한 건이면 그 행사 장지 금액 칸, 여러 건이면 행사 목록(추후입금만) */
     if(ids.length===1){ const c=db.cases.find(x=>x.id===ids[0]); if(c){ laterGo(c); return; } }
     LV.month=''; LV.st='later'; LV.q=''; listSave(); setTab('list'); return; }
