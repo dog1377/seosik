@@ -582,6 +582,7 @@ window.dwHist = (function () {
   }
   if (ok) window.addEventListener('popstate', function (e) {
     if (ignore > 0) { ignore--; return; }
+    if (window.DW_FRESH_GOING) return;   /* 10분 넘게 안 보다 돌아와 홈으로 되감는 중 (fresh.html) */
     if (!ready || document.documentElement.classList.contains('dw-gated')) return;
     var s = e.state && e.state.dwh ? e.state : null;
     if (closeTop()) return;

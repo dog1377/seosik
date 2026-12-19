@@ -3124,15 +3124,14 @@ function applyUpdate(ver) {
   if (safeToReload() && sessGet(key) !== String(ver)) { sessSet(key, String(ver)); location.reload(); return; }
   $('#updateBar').hidden = false;
 }
-async function checkVersion() {
-  if (!window.__PWA__ || !navigator.onLine) return;
-  try {
-    const r = await fetch('./version.json?t=' + Date.now(), { cache: 'no-store' });
-    if (!r.ok) return;
-    const v = (await r.json()).version;
-    if (v && window.__APP_VERSION__ && v !== window.__APP_VERSION__) applyUpdate(v);
-  } catch (e) { /* offline */ }
-}
+/* 열 때 · 돌아올 때 늘 최신 (공통 src/fresh.html, 2026.12.19): 새 버전 확인은 그쪽이 하고 여기 applyUpdate 로 넘김.
+   10분 넘게 안 보다 돌아오면 홈으로 새로고침 — 자동 저장 칸(주간보고 · 회의록 · 후기 · 취합 글)은 먼저 저장,
+   저장 버튼을 눌러야 남는 칸(탁송 · 물품 · 글쓰기 · 자료 올리기 · 서명 · 설정 · 댓글)이 열려 있으면 그대로 둠 */
+window.DW_UPDATE = (v) => applyUpdate(v);
+window.DW_FRESH_SAVE = async () => { await flushWeekly(); await saveReviewNow(); await gNoteSave(); return flushMinutes(); };
+window.DW_FRESH_SAFE_OK = () => $('#sheet').hidden && !S.sd && !S.rvDirty && !Object.keys(G.noteDirty).length
+  && ['shipEditor', 'stockEditor', 'postEditor', 'docEditor', 'sigScreen'].every((id) => $('#' + id).hidden)
+  && !($('#postScreen').hidden === false && $('#psCmt').value.trim());
 function setupPwa() {
   if (!window.__PWA__) return;
   setLastApp('forms');
@@ -3152,12 +3151,9 @@ function setupPwa() {
   window.addEventListener('appinstalled', () => { deferredInstall = null; renderInstall(); toast('설치했습니다. 이제 홈 화면의 「DW장례업무」 아이콘으로 열어 주십시오.'); });
   if ('serviceWorker' in navigator) {
     const hadController = !!navigator.serviceWorker.controller;
-    navigator.serviceWorker.register('./sw.js').then((reg) => {
-      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { reg.update().catch(() => {}); checkVersion(); } });
-    }).catch(() => {});
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) applyUpdate('sw'); });
   }
-  setTimeout(checkVersion, 1500);
 }
 function bindPwa() {
   $('#sheetShare').addEventListener('click', sheetShare);

@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="icons/gukhwa-apple-180.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="app-version" content="2026.12.13-3">
+<meta name="app-version" content="2026.12.19-1">
 <!-- 첫 화면 가림 (2026.11.14, 사용자: 「새로고침하면 예전 UI · UX 가 0.1초 정도 나오면서 지금 화면이 보임 → 확실하게 수정」)
      원인: 화면을 다 읽기 전(큰 스크립트를 읽는 동안)에 브라우저가 반쯤 읽은 화면을 먼저 그림 → 아직 새 디자인 · 첫 화면이 안 들어간 모습이 잠깐 보임.
      고침: ① 모든 화면 꾸밈(<style>)을 <head> 로 올림 (build.py hoist) ② 이 조각을 <head> 맨 앞에 넣어 화면을 잠깐 투명하게 →
@@ -30,6 +30,117 @@
     Promise.all(all).then(function () { requestAnimationFrame(off); });
   });
   window.addEventListener('pageshow', function (e) { if (e.persisted) off(); });
+})();
+</script>
+
+<!-- 앱을 열 때 · 다시 돌아올 때 늘 최신으로 (2026.12.19, 사용자: 「어플은 항상 들어갈때마다 최신화 되어있어야함, 예전에 보던화면이나 종결된행사 나오게 하지말고
+     · 10분이상 지나서 접속했을경우는 무조건 홈화면 새로고침 한 상태여야함」)
+     - dw-seen(localStorage) = 앱 화면이 마지막으로 보이던 때(ms). 보이는 동안 15초마다 · 숨길 때 · 페이지를 떠날 때 적음 (기기 공통 화면 값 — 계정 기록 아님).
+     - 10분(AWAY) 넘게 안 보다가 열면:
+       · 페이지를 새로 여는 경우(앱이 꺼졌다 다시 켜짐 · 되살아난 창): 이 조각이 <head> 맨 앞에서 「이 창에서 첫 화면을 보여 줌」(dw-landed) · 서식 보던 탭(mf.tabS) · 주소 끝 화면(#…)을 지움
+         → 장례업무는 첫 화면(홈), 서식 첫 화면(index)은 장례업무로 넘김, 회사 서류는 홈으로 넘김.
+       · 켜 둔 채로 돌아오는 경우(visibilitychange · 뒤로 가기 캐시 · 잠자기 뒤 타이머): 저장할 것을 먼저 저장(window.DW_FRESH_SAVE) → 뒤로 쌓인 칸을 처음으로 되감고
+         → 홈 주소로 새로고침(새 버전 · 새 기록). 총괄실장은 서식 첫 화면(./), 그 밖은 장례업무 첫 화면(funeral.html).
+         저장 버튼을 눌러야 남는 칸이 열려 있으면(window.DW_FRESH_SAFE_OK() 가 false — 서식 · 회사 서류) 그 화면은 그대로 둠(기록 보호).
+     - 10분 안에 돌아오면 보던 화면 그대로, 대신 새 버전이 있으면(version.json) 새로고침 — 화면이 정한 방법(window.DW_UPDATE)이 있으면 그걸로(서식 · 회사 서류: 작성 중이면 「업데이트」 줄),
+       없으면(장례업무) 저장하고 바로 새로고침. 한 버전에 한 번만(sessionStorage dw-upd-for). 앱을 연 뒤 1.5초에도 한 번 봄(느린 인터넷에서 예전 사본이 열렸을 때).
+     - 로그인 화면 · 계정 바꾸는 중(DW_HOLD · dw-gated) · PC 10분 자동 로그아웃(leader-gate.html 이 함)일 때는 하지 않음.
+     - 장례업무의 「첫 화면부터」는 funeral.html 처음 그리기(FRESH) — 모든 화면 크기에서 홈, 종결된 행사는 지금 행사에서 뺌. -->
+<script>
+(function () {
+  var AWAY = 10 * 60 * 1000, SK = 'dw-seen', UK = 'dw-upd-for', r = document.documentElement;
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function ssGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  function ssSet(k, v) { try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} }
+  var tick = Date.now();
+  function mark() { tick = Date.now(); try { localStorage.setItem(SK, String(tick)); } catch (e) {} }
+  function landedOff() { ssSet('dw-landed', null); ssSet('mf.tabS', null); }
+
+  /* ① 페이지를 새로 열 때: 10분 넘게 안 봤으면 첫 화면부터 */
+  var seen = Number(lsGet(SK)) || 0;
+  if (seen && tick - seen >= AWAY) {
+    window.DW_FRESH = true; landedOff();
+    if (location.hash) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
+    mark();
+    if (/\/admin\.html$/.test(location.pathname)) { location.replace(lsGet('dw-chief') ? './' : 'funeral.html'); return; }
+  }
+  mark();
+
+  function hold() { return !!window.DW_HOLD || r.classList.contains('dw-gated'); }
+  function pcIdle() {   /* PC 는 10분 동안 안 만지면 leader-gate.html 이 로그아웃 → 그쪽에 맡김 */
+    try { return !!window.dwMobile && !window.dwMobile() && Date.now() - (Number(lsGet('dw-last-act')) || 0) >= AWAY; } catch (e) { return false; }
+  }
+  function canLoad() { return navigator.onLine !== false || !!(navigator.serviceWorker && navigator.serviceWorker.controller); }
+  function wait(ms, v) { return new Promise(function (res) { setTimeout(function () { res(v); }, ms); }); }
+  function flush() {
+    var f = window.DW_FRESH_SAVE, p;
+    try { p = typeof f === 'function' ? f() : true; } catch (e) { p = false; }
+    return Promise.race([Promise.resolve(p).then(function (v) { return v !== false; }, function () { return false; }), wait(3000, false)]);
+  }
+  function safe() { var f = window.DW_FRESH_SAFE_OK; try { return typeof f !== 'function' || f() !== false; } catch (e) { return false; } }
+  /* 휴대폰 「뒤로」로 쌓인 칸(dwHist)을 처음 칸으로 되감음 → 홈에서 뒤로 = 앱 닫힘 (예전 화면이 다시 나오지 않게) */
+  function rewind(then) {
+    var s = null; try { s = history.state; } catch (e) {}
+    var d = s && s.dwh ? (s.d || 0) : 0;
+    if (!(d > 0)) { then(); return; }
+    var done = false;
+    function fin() { if (done) return; done = true; window.removeEventListener('popstate', fin); then(); }
+    window.DW_FRESH_GOING = true;
+    window.addEventListener('popstate', fin);
+    setTimeout(fin, 700);
+    try { history.go(-d); } catch (e) { fin(); }
+  }
+  var going = false;
+  function goHome() {
+    if (going || hold() || pcIdle()) return;
+    going = true;
+    flush().then(function (ok) {
+      if (!ok || !safe() || hold()) { going = false; return; }
+      landedOff(); mark();
+      if (!canLoad()) { going = false; if (typeof window.DW_FRESH_LOCAL === 'function') window.DW_FRESH_LOCAL(); return; }   /* 인터넷도 보관 사본도 없음 → 이 화면 안에서만 홈 */
+      rewind(function () {
+        var u = new URL(r.classList.contains('dw-chief') ? './' : 'funeral.html', location.href);
+        if (u.pathname === location.pathname && u.search === location.search) {
+          try { history.replaceState(null, '', u.pathname + u.search); } catch (e) {}
+          location.reload();
+        } else location.replace(u.pathname + u.search);
+      });
+    });
+  }
+  function ver() { var m = document.querySelector('meta[name="app-version"]'); return window.__APP_VERSION__ || (m && m.content) || ''; }
+  function checkVer() {
+    var cur = ver();
+    if (!cur || hold() || navigator.onLine === false || !window.fetch) return;
+    Promise.race([fetch('./version.json?t=' + Date.now(), { cache: 'no-store' }), wait(5000, null)]).then(function (res) {
+      return res && res.ok ? res.json() : null;
+    }).then(function (j) {
+      var v = j && j.version;
+      if (!v || v === cur || hold()) return;
+      if (typeof window.DW_UPDATE === 'function') { window.DW_UPDATE(v); return; }
+      if (ssGet(UK) === v) return;   /* 한 버전에 한 번만 (느린 인터넷에서 예전 사본이 또 열려도 계속 새로고침하지 않게) */
+      flush().then(function (ok) { if (!ok || hold() || going) return; ssSet(UK, v); mark(); location.reload(); });
+    }).catch(function () {});
+  }
+  function swUpdate() { try { navigator.serviceWorker.getRegistration().then(function (g) { if (g) g.update().catch(function () {}); }).catch(function () {}); } catch (e) {} }
+  function back(gap) {   /* 다시 보이게 됨: 10분 넘었으면 홈 새로고침, 아니면 새 버전만 확인 */
+    if (gap >= AWAY) { goHome(); return; }
+    swUpdate(); checkVer();
+  }
+  var hiddenAt = 0;
+  document.addEventListener('visibilitychange', function () {
+    var n = Date.now();
+    if (document.visibilityState === 'hidden') { hiddenAt = n; mark(); return; }
+    var gap = n - (hiddenAt || tick); hiddenAt = 0; mark(); back(gap);
+  });
+  window.addEventListener('pagehide', mark);
+  window.addEventListener('pageshow', function (e) { if (!e.persisted) return; var gap = Date.now() - tick; mark(); back(gap); });
+  setInterval(function () {   /* 잠자기 등으로 타이머가 멈췄다 깨어난 경우 */
+    if (document.visibilityState !== 'visible') return;
+    var gap = Date.now() - tick; mark();
+    if (gap >= AWAY) back(gap);
+  }, 15000);
+  setTimeout(checkVer, 1500);
+  window.dwFresh = { check: checkVer, home: goHome, away: AWAY };
 })();
 </script>
 <script>window.DW_STAFF_ONLY = true;</script>
@@ -617,6 +728,7 @@ window.dwHist = (function () {
   }
   if (ok) window.addEventListener('popstate', function (e) {
     if (ignore > 0) { ignore--; return; }
+    if (window.DW_FRESH_GOING) return;   /* 10분 넘게 안 보다 돌아와 홈으로 되감는 중 (fresh.html) */
     if (!ready || document.documentElement.classList.contains('dw-gated')) return;
     var s = e.state && e.state.dwh ? e.state : null;
     if (closeTop()) return;
@@ -9420,6 +9532,9 @@ window.DW_MODE_GO=to=>{ const ph=!!(window.dwPhone&&window.dwPhone());   /* 칸 
   if(to==='event'){ const last=(db.navLast||{}).event; setTab(ph?'home':(secOf(last).k==='event'&&ALL_TABS.includes(last)&&!HOME_TABS.includes(last)?last:'list')); return true; }
   return false; };
 window.DW_HOME_GO=()=>{ setTab('home'); return true; };
+/* 열 때 · 돌아올 때 늘 최신 (공통 src/fresh.html): 새로고침 전에 저장 · 인터넷도 보관 사본도 없을 때는 이 화면 안에서 홈 */
+window.DW_FRESH_SAVE=()=>{ save(); return true; };
+window.DW_FRESH_LOCAL=()=>{ setTab('home'); };
 let homeT={}, homeTodo=[];   /* 첫 화면 할 일이 가리키는 행사 (누를 때 씀) · 할 일 줄 (알림 종 · 할 일 배너가 같이 씀) */
 /* 휴대폰 첫 화면 — 대시보드 (2026.11.19 사용자: 「4열 아이콘 그리드(런처형)에서 토스 · 카카오뱅크 스타일 대시보드로 전면 개편, 라우팅 · 데이터 상태는 유지」)
    ① 위 막대: DW장례업무 · 알림 종(할 일 수) · 로그아웃
@@ -9700,12 +9815,21 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 const purged=purge();
 if(!db.cases.length&&db.envelopes.length&&['input','out','settle',undefined].includes(db.tab))db.tab='envelopes';
 CHG_ON=true; chgCatchAll();   /* 변경 안내: 이미 복사한 행사의 지금 값을 기억 (바뀌면 그 값이 기준) */
+/* 앱을 새로 열면 첫 화면(홈)부터 — 모든 화면 크기 (2026.12.19 사용자 「들어갈때마다 예전에 보던화면이나 종결된행사 나오게 하지말고」, 예전: 휴대폰만)
+   새로 엶 = 이 창에서 아직 첫 화면을 안 보여 줌(dw-landed 없음): 앱을 켬 · 로그인 · 10분 넘게 안 보다 돌아옴(fresh.html 이 dw-landed 를 지움).
+   같은 창에서 다시 불러올 때(새 버전 등)는 보던 화면 그대로. 지금 행사가 종결됐으면 종결 안 된 최근 행사로 바꿔 둠 */
+let FRESH=false;
+if(!document.documentElement.classList.contains('dw-gated')&&!window.DW_HOLD){ try{ FRESH=!sessionStorage.getItem('dw-landed'); sessionStorage.setItem('dw-landed','1'); }catch(e){} }   /* dw-landed: 이 창에서 첫 화면을 이미 보여 줌 (로그인 · 로그아웃하면 leader-gate.html 이, 10분 넘게 안 보면 fresh.html 이 지움) */
+if(FRESH){
+  if(!location.hash||location.hash==='#home') db.tab='home';
+  const cc=db.cases.find(x=>x.id===db.cur);
+  if(cc&&cc.closed){ const o=db.cases.filter(x=>!x.closed).sort((a,b)=>(b.updated||0)-(a.updated||0))[0]; if(o) db.cur=o.id; }
+}
 save();
 renderAll();
 /* DW장례업무 홈에서 「봉투정리 보기」 등을 누르면 funeral.html#envelopes 로 옴 → 그 화면을 엶 */
-(()=>{ let h=(location.hash||'').slice(1), fresh=false;
-  if(!document.documentElement.classList.contains('dw-gated')&&!window.DW_HOLD){ try{ fresh=!sessionStorage.getItem('dw-landed'); sessionStorage.setItem('dw-landed','1'); }catch(e){} }   /* dw-landed: 이 창에서 첫 화면을 이미 보여 줌 (로그인 · 로그아웃하면 leader-gate.html 이 지움) */
-  if(!h){ if(fresh&&window.dwPhone&&window.dwPhone()&&!HOME_TABS.includes(db.tab)) window.DW_HOME_GO(); return; }   /* 휴대폰에서 앱을 처음 열면 첫 화면 (2026.10.30) */
+(()=>{ let h=(location.hash||'').slice(1);
+  if(!h) return;   /* 앱을 새로 열면 첫 화면 — 위 FRESH */
   if(h==='dhome') h='home';   /* 예전 배송 첫 화면 주소 (2026.11.11 첫 화면 하나로) */
   { const [t0,sub]=h.split(':'); if((t0==='admin'&&ADMIN_TITLES[sub])||(t0==='duty'&&DUTY_TITLES[sub])){ try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} setTab(t0,sub); return; } }   /* 설정 목록에서 온 주소: #admin:rules · #duty:settings */
   if(h.startsWith('sec-')){ const sc=NAV_SEC.find(x=>x.k===h.slice(4)); if(sc){ const last=(db.navLast||{})[sc.k]; h=sc.tabs.some(x=>x[0]===last)?last:sc.tabs[0][0]; } }   /* 게시판 화면 아래 메뉴 「행사」 · 「정산」 → 그 묶음에서 마지막에 본 화면 */

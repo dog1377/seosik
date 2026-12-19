@@ -43,7 +43,7 @@ SYNC_KIT = (ROOT / 'src' / 'sync-kit.html').read_text(encoding='utf-8')
 CONFIRM_KIT = (ROOT / 'src' / 'confirm-kit.html').read_text(encoding='utf-8')
 THEME3 = (ROOT / 'src' / 'list-kit.html').read_text(encoding='utf-8') + '\n' + (ROOT / 'src' / 'dw-theme3.html').read_text(encoding='utf-8')   # 목록 4단 틀 · 편집 화면 서랍 (2026.11.14, list-kit.html) + 디자인   # 디자인 3안 (2026.10.30): 세 화면 맨 끝에 — 색 · 글꼴 · 모서리 · 주 버튼
 # 첫 화면 가림 (2026.11.14, 사용자 「새로고침하면 예전 UI 가 0.1초 정도 나왔다가 지금 화면」): <head> 맨 앞에 넣음
-BOOT = (ROOT / 'src' / 'boot-guard.html').read_text(encoding='utf-8')
+BOOT = (ROOT / 'src' / 'boot-guard.html').read_text(encoding='utf-8') + '\n' + (ROOT / 'src' / 'fresh.html').read_text(encoding='utf-8')   # 열 때 · 돌아올 때 늘 최신 · 10분 넘으면 홈 (2026.12.19)
 import re as _re
 _STYLE_RE = _re.compile(r'<style\b[^>]*>.*?</style>\s*', _re.S)
 
