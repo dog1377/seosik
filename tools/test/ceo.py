@@ -229,13 +229,14 @@ def main():
                     p.screenshot(path=str(OUT / f'ceo-{tab}-{w}-{sc}.png'), full_page=False)
             ctx.close()
 
-        # ---- 대표가 아닌 계정 (직원 · 다른 파트장) ----
+        # ---- 대표가 아닌 계정 (직원 · 다른 파트장): 대표 화면 주소로 와도 아무것도 안 보이고 바로 DW장례업무로, 메뉴 · 첫 화면에 「대표」 글자 없음 ----
         for who, pw_ in [('kim', 'pw2222'), ('lee', 'pw4444')]:
             ctx, p = page(390, 844, 'light')
             srv.calls.clear()
-            login(p, who, pw_); ceo_open(p)
-            if p.query_selector('.kp .big') or '대표 전용' not in p.inner_text('#app'):
-                problems.append(f'{who}: 대표 화면이 열림')
+            login(p, who, pw_)
+            p.goto(BASE + 'forms/ceo.html'); p.wait_for_timeout(2200)
+            if 'ceo.html' in p.url or p.query_selector('.kp .big'):
+                problems.append(f'{who}: 대표 화면 주소에 그대로 있음 {p.url}')
             if 'dw_ceo_events' in srv.calls:
                 problems.append(f'{who}: 집계 함수를 부름')
             r = srv.rpc(None, 'dw_ceo_events', 'uid-' + who, {'p_from': '2026-01-01', 'p_to': '2026-12-31'}, None)
@@ -244,6 +245,10 @@ def main():
             p.goto(BASE + 'forms/funeral.html#home'); p.wait_for_timeout(1800)
             if p.query_selector('[data-hk="ceo"]'):
                 problems.append(f'{who}: 첫 화면에 「대표 행사관리」')
+            if p.query_selector('#dwSideBtn'):
+                p.click('#dwSideBtn'); p.wait_for_timeout(300)
+            if p.query_selector('[data-dsn="ceo"]') or '대표' in p.evaluate('document.body.innerText'):
+                problems.append(f'{who}: 화면 · 메뉴에 「대표」 글자')
             p.screenshot(path=str(OUT / f'ceo-deny-{who}.png'))
             ctx.close()
 

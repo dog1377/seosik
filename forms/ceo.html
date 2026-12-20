@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>DW 행사관리</title>
+<title>DW장례업무</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#13213F">
 <meta name="mobile-web-app-capable" content="yes">
@@ -16,7 +16,7 @@
 <!-- 대표자 전용 행사관리 (2026.12.20, 시안 2안 「네이비 머리」). 데이터는 서버 함수(dw_ceo_*)로만 받음 — 대표 계정(dw_ceo)이 아니면 서버가 거절.
      직원 기록 · 이 기기 저장값은 쓰지 않음(받은 집계는 화면 메모리에만). 로그인은 DW장례업무와 같은 세션(dw-sb-auth). -->
 <script>
-window.__APP_VERSION__ = "2026.12.20-1";
+window.__APP_VERSION__ = "2026.12.20-2";
 (function () {
   var r = document.documentElement;
   try { var m = localStorage.getItem('dw-theme'); if (m === 'dark' || m === 'light') r.setAttribute('data-theme', m); } catch (e) {}
@@ -1035,13 +1035,16 @@ html[data-theme="dark"] .toast{background:#E8ECF3;color:#0B1222}
       S.user = u;
       return rpc('dw_ceo_me').then(function (d) {
         if (!d || !d.ok) { if (d && d.why === 'login') { location.replace('./'); return; } throw { why: 'net' }; }
-        if (!d.ceo) { try { localStorage.removeItem('dw-ceo'); } catch (e) {} screenMsg('대표 전용 화면입니다', '이 계정으로는 볼 수 없습니다.'); return; }
+        if (!d.ceo) { try { localStorage.removeItem('dw-ceo'); } catch (e) {} location.replace('./'); return; }   /* 대표가 아니면 아무것도 안 보이고 바로 DW장례업무로 (2026.12.20) */
         try { localStorage.setItem('dw-ceo', u.id); } catch (e) {}
+        document.title = 'DW 행사관리';
         S.me = d;
         return load(true).then(function () { render(); live(); });
       });
     }).catch(function (e) {
-      if (e && e.why === 'noserver') screenMsg('서버 준비가 필요합니다', '수파베이스 SQL Editor에서 tools/supabase-ceo.sql 을 한 번 실행해 주십시오.');
+      var mine = false; try { mine = !!(S.user && localStorage.getItem('dw-ceo') === S.user.id); } catch (x) {}
+      if (e && e.why === 'noserver') { if (mine) screenMsg('서버 준비가 필요합니다', '수파베이스 SQL Editor에서 tools/supabase-ceo.sql 을 한 번 실행해 주십시오.'); else location.replace('./'); }
+      else if (!mine) location.replace('./');
       else screenMsg('불러오지 못했습니다', '인터넷 연결을 확인한 뒤 다시 열어 주십시오.', '다시 열기'), $('#app [data-act="app"]').setAttribute('data-act', 'retry');
     });
   }
