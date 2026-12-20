@@ -11,7 +11,7 @@ import sys
 import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-PAGES = ['forms/index.html', 'forms/funeral.html', 'forms/admin.html', 'jangrye/index.html', 'admin/index.html', 'index.html',
+PAGES = ['forms/index.html', 'forms/funeral.html', 'forms/admin.html', 'forms/ceo.html', 'jangrye/index.html', 'admin/index.html', 'index.html',
          'forms/sw.js', 'sw.js', 'jangrye/sw.js', 'admin/sw.js']
 TAG = re.compile(r'<script(?P<attrs>[^>]*)>(?P<body>.*?)</script>', re.S | re.I)
 

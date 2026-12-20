@@ -184,7 +184,7 @@
         window.DW_HOLD = true;
         return wait(getClient().then(function (c) { return c.auth.signOut().catch(function () { return c.auth.signOut({ scope: 'local' }); }); }), 4000);
       }).then(function () {
-        try { localStorage.removeItem(LK); localStorage.removeItem(CK); localStorage.removeItem(SK); localStorage.removeItem(IK); } catch (e) {}
+        try { localStorage.removeItem(LK); localStorage.removeItem(CK); localStorage.removeItem(SK); localStorage.removeItem(IK); localStorage.removeItem('dw-ceo'); } catch (e) {}
         try { sessionStorage.setItem(OUTK, JSON.stringify({ why: why === 'idle' || why === 'left' ? why : 'out', email: u && u.email || '' })); sessionStorage.removeItem('dw-landed'); } catch (e) {}
         location.reload();
       });
@@ -198,7 +198,7 @@
           return c.rpc('dw_delete_me').then(function (d) {
             if (d.error) return /function|not found|PGRST202|schema cache/i.test(String(d.error.message || '') + String(d.error.code || '')) ? 'nofn' : 'net';
             /* 탈퇴한 계정의 이 휴대폰 기록은 남기지 않음 → 부른 쪽이 dwOwner.erase() 로 비움 (2026.10.28-22, 예전: 주인 없는 기록으로 남김) */
-            return c.auth.signOut({ scope: 'local' }).catch(function () {}).then(function () { try { [IK, LK, CK, SK, LIDK, LKEEP].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {} return 'ok'; });
+            return c.auth.signOut({ scope: 'local' }).catch(function () {}).then(function () { try { [IK, LK, CK, SK, LIDK, LKEEP, 'dw-ceo'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {} return 'ok'; });
           });
         });
       }).catch(function () { return 'net'; });
@@ -456,7 +456,21 @@
     });
   }
 
-  function open(u) { root.classList.remove('dw-gated'); if (box) box.hidden = true; applyRole(u); renderAcct(); }
+  function open(u) { root.classList.remove('dw-gated'); if (box) box.hidden = true; applyRole(u); renderAcct(); ceoCheck(u); }
+  /* 대표자 행사관리 (2026.12.20): 서버(dw_ceo_me)가 대표 계정이라고 할 때만 메뉴에 「대표 행사관리」.
+     메뉴 보이기만 — 데이터는 서버가 대표 계정(dw_ceo 표의 고유번호)에만 줌. 이 기기 표시 dw-ceo = 확인된 계정 id */
+  function ceoCheck(u) {
+    if (!u) return;
+    rpc('dw_ceo_me').then(function (d) {
+      var on = !!(d && d.ok && d.ceo);
+      try { if (on) localStorage.setItem('dw-ceo', u.id); else localStorage.removeItem('dw-ceo'); } catch (e) {}
+      if (root.classList.contains('dw-ceo') !== on) {
+        root.classList.toggle('dw-ceo', on);
+        try { window.dispatchEvent(new CustomEvent('dw-ceo', { detail: on })); } catch (e) {}
+        if (window.dwSide) window.dwSide.paint();
+      }
+    }, function (e) { if (e && e.why === 'noserver') { try { localStorage.removeItem('dw-ceo'); } catch (x) {} root.classList.remove('dw-ceo'); } });
+  }
   /* 인터넷이 되면 서버에서 다시 확인 (파트장 지정 · 해제 반영, 로그인이 풀렸으면 다시 로그인) · 인터넷이 안 되면 이 기기 확인 결과대로 */
   function verify() {
     var s = sess();
@@ -560,7 +574,7 @@
 
   if (window.DW_IDLE) {   /* 앱을 10분 넘게 안 쓰고 다시 열었음 → 이 기기 로그인만 풂 (기록은 그대로) */
     var u0 = acct.user();
-    try { localStorage.removeItem(SK); localStorage.removeItem(LK); localStorage.removeItem(CK); localStorage.removeItem(IK); } catch (e) {}
+    try { localStorage.removeItem(SK); localStorage.removeItem(LK); localStorage.removeItem(CK); localStorage.removeItem(IK); localStorage.removeItem('dw-ceo'); } catch (e) {}
     try { sessionStorage.setItem(OUTK, JSON.stringify({ why: 'idle', email: u0 && u0.email || '' })); } catch (e) {}
     gate('login');
     return;

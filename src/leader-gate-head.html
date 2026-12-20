@@ -240,6 +240,7 @@ a.dwg-t{text-decoration:none}
   var A = ' class="ui-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
   var I = function (p) { return '<svg' + A + '>' + p + '</svg>'; };
   var IC = {
+    ceo: I('<path d="M4 20h16"/><path d="M7 16v-5M12 16V6M17 16v-8"/>'),   /* 대표 행사관리 (2026.12.20) */
     list: I('<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>'),
     input: I('<path d="m16 3 5 5-12 12-6 1 1-6zM13 6l5 5M3 6V3h5"/>'),
     out: I('<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5"/>'),
@@ -497,6 +498,7 @@ window.dwMobile = function () {
       var lead = am.dw_role === 'leader' || localStorage.getItem('dw-leader') === s.user.id;
       var chief = !lead && (am.dw_role === 'chief' || localStorage.getItem('dw-chief') === s.user.id);
       root.classList.add(lead ? 'dw-leader' : chief ? 'dw-chief' : 'dw-member');
+      if (localStorage.getItem('dw-ceo') === s.user.id) root.classList.add('dw-ceo');   /* 대표자 행사관리 메뉴 (2026.12.20, 서버 확인은 leader-gate.html ceoCheck) */
       if (!lead && !chief && window.DW_LEADER_ONLY) location.replace('funeral.html');
       if (chief && window.DW_STAFF_ONLY) location.replace('./#' + (window.matchMedia && matchMedia('(max-width:699px)').matches ? 'fhome' : 'gather'));   /* 휴대폰은 서식 첫 화면 (2026.10.30) */
     } else root.classList.add('dw-gated');
@@ -913,11 +915,13 @@ window.dwSide = (function () {
     if (role() === 'chief') return [['gather', '취합', './#gather', 'gather'], ['forms', '서식 작성', './#forms', 'doc'], ['company', '회사 서류', 'admin.html', 'brief'], ['docs', '자료실', './#docs', 'folder']];
     return [['list', '행사 목록', 'funeral.html#list', 'list'], ['poster', '장례일정표', 'funeral.html#poster', 'poster'], ['todo', '정산할 행사', 'funeral.html#todo', 'settle'], ['envelopes', '봉투정리', 'funeral.html#envelopes', 'envelopes']];
   }
+  function ceo() { return root.classList.contains('dw-ceo'); }
   function tiles() {
-    if (role() === 'chief') return [];
-    var L = role() === 'leader', T = [
+    var CEO = ceo() ? [{ k: 'ceo', l: '대표 행사관리', ic: 'ceo', href: 'ceo.html' }] : [];   /* 대표 계정만 (2026.12.20) */
+    if (role() === 'chief') return CEO;
+    var L = role() === 'leader', T = CEO.concat([
       { k: 'crem', l: '화장예약', ic: 'crem', items: [['cremres', '화장예약', CREM_RES, 'ext'], ['crem', '화장예약 조회', CREM, 'ext'], ['crem2', '개장유골 화장예약', CREM_OLD, 'ext']] },
-      { k: 'check', l: '정산 카톡 검사', ic: 'kcheck', href: 'funeral.html#check' }];   /* 정산 카톡 검사 (2026.12.03) */
+      { k: 'check', l: '정산 카톡 검사', ic: 'kcheck', href: 'funeral.html#check' }]);   /* 정산 카톡 검사 (2026.12.03) */
     if (L) T.push({ k: 'forms', l: '서식', ic: 'doc', items: [['weekly', '주간보고', './#weekly'], ['minutes', '회의록', './#minutes'], ['review', '후기보고', './#review'], ['consult', '상담서', './#consult'], ['company', '회사 서류', 'admin.html']] });
     T.push({ k: 'ship', l: '배송', ic: 'truck', items: [['dnew', '새 배송', 'funeral.html#dnew'], ['deliv', '배송 기록', 'funeral.html#deliv']].concat(L ? [['ship', '탁송 · 출고', './#ship'], ['stock', '물품 수령 · 불출', './#stock']] : []) });
     T.push({ k: 'share', l: '파트 · 자료', ic: 'board', items: [['board', '파트 게시판', './#board']].concat(L ? [['team', '파트원 행사', 'funeral.html#team'], ['bstatus', '파트 현황', './#board:status'], ['bpeople', '파트원 관리', './#board:people']] : [], [['docs', '자료실', './#docs']]) });

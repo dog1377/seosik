@@ -191,7 +191,7 @@ def make_sw(prefix, core):
     make_funeral('DW장례업무', [(ROOT / 'src' / 'funeral-bridge.html').read_text(encoding='utf-8'), CONFIRM_KIT, GATE_BODY, THEME3], share_title='DW장례업무', page_title='DW장례업무', manifest_href='../manifest.webmanifest', head_extra='<script>window.DW_STAFF_ONLY = true;</script>\n' + GATE_HEAD),   # 장례업무: 총괄실장은 안 씀 → 취합으로
     encoding='utf-8')
 (FM / 'sw.js').write_text(make_sw('forms-app-', [
-    './', './index.html', './funeral.html', './admin.html', './switch.html', './vendor/jspdf.umd.min.js', './assets/poster.pptx',
+    './', './index.html', './funeral.html', './admin.html', './switch.html', './ceo.html', './vendor/jspdf.umd.min.js', './assets/poster.pptx',
     './icons/gukhwa-192.png', './icons/gukhwa-512.png', './icons/gukhwa-apple-180.png',
 ]), encoding='utf-8')
 (FM / 'version.json').write_text(json.dumps({'version': version}) + '\n', encoding='utf-8')
@@ -270,4 +270,7 @@ admin_html = f"""<!doctype html>
 </html>
 """
 (FM / 'admin.html').write_text(admin_html, encoding='utf-8')
+
+# ---------- 대표자 전용 행사관리 (2026.12.20) → forms/ceo.html. 데이터는 서버 함수(dw_ceo_*)로만 — 대표 계정(dw_ceo)이 아니면 서버가 거절 ----------
+(FM / 'ceo.html').write_text((ROOT / 'src' / 'ceo.html').read_text(encoding='utf-8').replace('__VERSION__', version), encoding='utf-8')
 print('built version', version)

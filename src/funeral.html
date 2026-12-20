@@ -6812,6 +6812,7 @@ function adminGo(v){   /* 설정 안에서 항목만 바꿈 (고치던 칸은 �
   document.querySelectorAll('.sidenav [data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go==='admin:'+v));
   document.querySelectorAll('.sidenav [data-go]').forEach(b=>{ if(b.classList.contains('on')) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
   window.scrollTo(0,0); }
+window.addEventListener('dw-ceo',()=>{ if(db.tab==='home') renderHome(); });   /* 대표 계정 확인 뒤 첫 화면 버튼 (2026.12.20) */
 window.addEventListener('dw-role',()=>{ if(db.tab!=='admin') return; applyAdminView(); $('#abTitle').textContent=ADMIN_TITLES[db.adminView]; });
 const DUTY_TITLES={calendar:'일정 달력',report:'월간 현황',staff:'직원 관리',settings:'규칙 설정'};   /* 데이터 관리(백업 · 가져오기 · 엑셀 · 초기화)는 2026.11.11 없앰 */
 const TAB_TITLES={home:['','DW장례업무'],deliv:['배송','배송 기록'],list:['장례 행사','행사 목록'],input:['장례 행사','행사 입력'],out:['장례 행사','양식 · 복사'],sched:['장례 행사','행사 보고서'],poster:['장례 행사','장례일정표'],settle:['장례 행사','정산 · 수당'],envelopes:['월말 정산','봉투정리'],admin:['','설정'],check:['정산','정산 카톡 검사'],team:['파트','파트원 행사']};
@@ -7163,6 +7164,7 @@ function renderHome(){
     </section>`;
   /* 정산 카톡 검사 · 파트원 행사 (2026.12.03 사용자 「정산카톡검사 보기 쉽게 홈화면쪽으로 · 파트원들 어플 입력한 거 파트장들이 볼 수 있게」 → 시안 1안: 요약 카드 바로 아래 큰 버튼, 파트원 행사는 파트장만) */
   { const lead=isLeaderNow();
+    if(document.documentElement.classList.contains('dw-ceo')) h+=`<div class="dsh-tools one"><button type="button" class="dsh-tool dsh-press" data-hk="ceo"><span class="dsh-ti" aria-hidden="true">${HIC('ceo')}</span><span class="dsh-tt"><b>대표 행사관리</b><small>전 직원 행사 집계</small></span></button></div>`;   /* 대표 계정만 (2026.12.20, 서버 dw_ceo) */
     h+=`<div class="dsh-tools${lead?'':' one'}"><button type="button" class="dsh-tool dsh-press" data-hk="check"><span class="dsh-ti" aria-hidden="true">${HIC('kcheck')}</span><span class="dsh-tt"><b>정산 카톡 검사</b><small>받은 카톡 붙여 넣기</small></span></button>`
       +(lead?`<button type="button" class="dsh-tool dsh-press" data-hk="team"><span class="dsh-ti" aria-hidden="true">${HIC('people')}</span><span class="dsh-tt"><b>파트원 행사</b><small>파트원이 입력한 행사 · 보기만</small></span></button>`:'')+'</div>'; }
   /* 진행 중인 행사 = 종결 안 했고 발인일이 아직 안 지난 행사 (발인이 가까운 순) — 누르면 그 행사의 다음 단계 */
@@ -7219,6 +7221,7 @@ function acClose(){ const bg=$('#acBg'); if(bg.hidden) return; bg.classList.remo
 $('#acClose').addEventListener('click',acClose);
 $('#acBg').addEventListener('click',e=>{ if(e.target.id==='acBg') acClose(); });
 function homeGo(k,btn){
+  if(k==='ceo'){ location.replace('ceo.html'); return; }   /* 대표자 행사관리 (2026.12.20) */
   if(k==='todo'||k==='bell'){ if(k==='todo'&&homeTodo.length===1) return homeGo(homeTodo[0].k); acOpen(k==='bell'?'알림':'오늘 할 일',homeTodo,'새 알림이 없습니다. 할 일이 모두 정리되었습니다.'); return; }
   if(k==='qk-edit'){ qkEditOpen(); return; }
   if(k.startsWith('c:')){ const c=db.cases.find(x=>x.id===k.slice(2)); if(!c) return; db.cur=c.id; save(); renderCaseSel();

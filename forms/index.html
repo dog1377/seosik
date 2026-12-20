@@ -13,7 +13,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/gukhwa-32.png">
 <link rel="apple-touch-icon" href="icons/gukhwa-apple-180.png">
-<script>window.__PWA__ = true; window.__APP_VERSION__ = "2026.12.19-1";</script>
+<script>window.__PWA__ = true; window.__APP_VERSION__ = "2026.12.20-1";</script>
 <style>:root{color-scheme:light;padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <!-- 첫 화면 가림 (2026.11.14, 사용자: 「새로고침하면 예전 UI · UX 가 0.1초 정도 나오면서 지금 화면이 보임 → 확실하게 수정」)
      원인: 화면을 다 읽기 전(큰 스크립트를 읽는 동안)에 브라우저가 반쯤 읽은 화면을 먼저 그림 → 아직 새 디자인 · 첫 화면이 안 들어간 모습이 잠깐 보임.
@@ -1063,6 +1063,7 @@ a.dwg-t{text-decoration:none}
   var A = ' class="ui-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
   var I = function (p) { return '<svg' + A + '>' + p + '</svg>'; };
   var IC = {
+    ceo: I('<path d="M4 20h16"/><path d="M7 16v-5M12 16V6M17 16v-8"/>'),   /* 대표 행사관리 (2026.12.20) */
     list: I('<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>'),
     input: I('<path d="m16 3 5 5-12 12-6 1 1-6zM13 6l5 5M3 6V3h5"/>'),
     out: I('<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5"/>'),
@@ -1320,6 +1321,7 @@ window.dwMobile = function () {
       var lead = am.dw_role === 'leader' || localStorage.getItem('dw-leader') === s.user.id;
       var chief = !lead && (am.dw_role === 'chief' || localStorage.getItem('dw-chief') === s.user.id);
       root.classList.add(lead ? 'dw-leader' : chief ? 'dw-chief' : 'dw-member');
+      if (localStorage.getItem('dw-ceo') === s.user.id) root.classList.add('dw-ceo');   /* 대표자 행사관리 메뉴 (2026.12.20, 서버 확인은 leader-gate.html ceoCheck) */
       if (!lead && !chief && window.DW_LEADER_ONLY) location.replace('funeral.html');
       if (chief && window.DW_STAFF_ONLY) location.replace('./#' + (window.matchMedia && matchMedia('(max-width:699px)').matches ? 'fhome' : 'gather'));   /* 휴대폰은 서식 첫 화면 (2026.10.30) */
     } else root.classList.add('dw-gated');
@@ -1736,11 +1738,13 @@ window.dwSide = (function () {
     if (role() === 'chief') return [['gather', '취합', './#gather', 'gather'], ['forms', '서식 작성', './#forms', 'doc'], ['company', '회사 서류', 'admin.html', 'brief'], ['docs', '자료실', './#docs', 'folder']];
     return [['list', '행사 목록', 'funeral.html#list', 'list'], ['poster', '장례일정표', 'funeral.html#poster', 'poster'], ['todo', '정산할 행사', 'funeral.html#todo', 'settle'], ['envelopes', '봉투정리', 'funeral.html#envelopes', 'envelopes']];
   }
+  function ceo() { return root.classList.contains('dw-ceo'); }
   function tiles() {
-    if (role() === 'chief') return [];
-    var L = role() === 'leader', T = [
+    var CEO = ceo() ? [{ k: 'ceo', l: '대표 행사관리', ic: 'ceo', href: 'ceo.html' }] : [];   /* 대표 계정만 (2026.12.20) */
+    if (role() === 'chief') return CEO;
+    var L = role() === 'leader', T = CEO.concat([
       { k: 'crem', l: '화장예약', ic: 'crem', items: [['cremres', '화장예약', CREM_RES, 'ext'], ['crem', '화장예약 조회', CREM, 'ext'], ['crem2', '개장유골 화장예약', CREM_OLD, 'ext']] },
-      { k: 'check', l: '정산 카톡 검사', ic: 'kcheck', href: 'funeral.html#check' }];   /* 정산 카톡 검사 (2026.12.03) */
+      { k: 'check', l: '정산 카톡 검사', ic: 'kcheck', href: 'funeral.html#check' }]);   /* 정산 카톡 검사 (2026.12.03) */
     if (L) T.push({ k: 'forms', l: '서식', ic: 'doc', items: [['weekly', '주간보고', './#weekly'], ['minutes', '회의록', './#minutes'], ['review', '후기보고', './#review'], ['consult', '상담서', './#consult'], ['company', '회사 서류', 'admin.html']] });
     T.push({ k: 'ship', l: '배송', ic: 'truck', items: [['dnew', '새 배송', 'funeral.html#dnew'], ['deliv', '배송 기록', 'funeral.html#deliv']].concat(L ? [['ship', '탁송 · 출고', './#ship'], ['stock', '물품 수령 · 불출', './#stock']] : []) });
     T.push({ k: 'share', l: '파트 · 자료', ic: 'board', items: [['board', '파트 게시판', './#board']].concat(L ? [['team', '파트원 행사', 'funeral.html#team'], ['bstatus', '파트 현황', './#board:status'], ['bpeople', '파트원 관리', './#board:people']] : [], [['docs', '자료실', './#docs']]) });
@@ -7380,7 +7384,7 @@ async function init() {
         window.DW_HOLD = true;
         return wait(getClient().then(function (c) { return c.auth.signOut().catch(function () { return c.auth.signOut({ scope: 'local' }); }); }), 4000);
       }).then(function () {
-        try { localStorage.removeItem(LK); localStorage.removeItem(CK); localStorage.removeItem(SK); localStorage.removeItem(IK); } catch (e) {}
+        try { localStorage.removeItem(LK); localStorage.removeItem(CK); localStorage.removeItem(SK); localStorage.removeItem(IK); localStorage.removeItem('dw-ceo'); } catch (e) {}
         try { sessionStorage.setItem(OUTK, JSON.stringify({ why: why === 'idle' || why === 'left' ? why : 'out', email: u && u.email || '' })); sessionStorage.removeItem('dw-landed'); } catch (e) {}
         location.reload();
       });
@@ -7394,7 +7398,7 @@ async function init() {
           return c.rpc('dw_delete_me').then(function (d) {
             if (d.error) return /function|not found|PGRST202|schema cache/i.test(String(d.error.message || '') + String(d.error.code || '')) ? 'nofn' : 'net';
             /* 탈퇴한 계정의 이 휴대폰 기록은 남기지 않음 → 부른 쪽이 dwOwner.erase() 로 비움 (2026.10.28-22, 예전: 주인 없는 기록으로 남김) */
-            return c.auth.signOut({ scope: 'local' }).catch(function () {}).then(function () { try { [IK, LK, CK, SK, LIDK, LKEEP].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {} return 'ok'; });
+            return c.auth.signOut({ scope: 'local' }).catch(function () {}).then(function () { try { [IK, LK, CK, SK, LIDK, LKEEP, 'dw-ceo'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {} return 'ok'; });
           });
         });
       }).catch(function () { return 'net'; });
@@ -7652,7 +7656,21 @@ async function init() {
     });
   }
 
-  function open(u) { root.classList.remove('dw-gated'); if (box) box.hidden = true; applyRole(u); renderAcct(); }
+  function open(u) { root.classList.remove('dw-gated'); if (box) box.hidden = true; applyRole(u); renderAcct(); ceoCheck(u); }
+  /* 대표자 행사관리 (2026.12.20): 서버(dw_ceo_me)가 대표 계정이라고 할 때만 메뉴에 「대표 행사관리」.
+     메뉴 보이기만 — 데이터는 서버가 대표 계정(dw_ceo 표의 고유번호)에만 줌. 이 기기 표시 dw-ceo = 확인된 계정 id */
+  function ceoCheck(u) {
+    if (!u) return;
+    rpc('dw_ceo_me').then(function (d) {
+      var on = !!(d && d.ok && d.ceo);
+      try { if (on) localStorage.setItem('dw-ceo', u.id); else localStorage.removeItem('dw-ceo'); } catch (e) {}
+      if (root.classList.contains('dw-ceo') !== on) {
+        root.classList.toggle('dw-ceo', on);
+        try { window.dispatchEvent(new CustomEvent('dw-ceo', { detail: on })); } catch (e) {}
+        if (window.dwSide) window.dwSide.paint();
+      }
+    }, function (e) { if (e && e.why === 'noserver') { try { localStorage.removeItem('dw-ceo'); } catch (x) {} root.classList.remove('dw-ceo'); } });
+  }
   /* 인터넷이 되면 서버에서 다시 확인 (파트장 지정 · 해제 반영, 로그인이 풀렸으면 다시 로그인) · 인터넷이 안 되면 이 기기 확인 결과대로 */
   function verify() {
     var s = sess();
@@ -7756,7 +7774,7 @@ async function init() {
 
   if (window.DW_IDLE) {   /* 앱을 10분 넘게 안 쓰고 다시 열었음 → 이 기기 로그인만 풂 (기록은 그대로) */
     var u0 = acct.user();
-    try { localStorage.removeItem(SK); localStorage.removeItem(LK); localStorage.removeItem(CK); localStorage.removeItem(IK); } catch (e) {}
+    try { localStorage.removeItem(SK); localStorage.removeItem(LK); localStorage.removeItem(CK); localStorage.removeItem(IK); localStorage.removeItem('dw-ceo'); } catch (e) {}
     try { sessionStorage.setItem(OUTK, JSON.stringify({ why: 'idle', email: u0 && u0.email || '' })); } catch (e) {}
     gate('login');
     return;

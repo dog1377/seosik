@@ -15,7 +15,7 @@ def case_month(d):
 def now_iso(): return (datetime.datetime(2026,10,23,9)+datetime.timedelta(seconds=next(CNT))).isoformat()+'+00:00'
 class Srv:
     def __init__(s):
-        s.USERS={}; s.ROWS={}; s.PROF={}; s.PARTS={}; s.MEM=[]; s.POSTS={}; s.CMTS={}; s.STOCK={}; s.OBJ={}; s.DOCS={}; s.MADE={}; s.UNMIX=[]; s.HOLOG=[]; s.LEFT={}; s.noserver=False; s.calls=[]
+        s.USERS={}; s.ROWS={}; s.PROF={}; s.PARTS={}; s.MEM=[]; s.POSTS={}; s.CMTS={}; s.STOCK={}; s.OBJ={}; s.DOCS={}; s.MADE={}; s.UNMIX=[]; s.HOLOG=[]; s.LEFT={}; s.noserver=False; s.calls=[]; s.CEO=set(); s.SKIP=set(); s.KEYS=[]; s.EVLOG=[]
         for i in range(1,5): s.PARTS['part-%d'%i]={'name':'%d파트'%i,'leader_id':None,'created':i}   # 회사 공통 1~4파트 (2026.11.25)
     def add_user(s,login,pw,leader=False,name='',chief=False,admin=False):
         email=login if '@' in login else login+'@dwfuneral.com'; lid=login.split('@')[0] if email.endswith('@dwfuneral.com') else email
@@ -588,6 +588,99 @@ class Srv:
         if lp in s.PARTS and not s.leader(p_user) and not s.chief(p_user) and not any(b==p_user for a,b,_ in s.MEM):
             s.MEM.append((lp,p_user,now_iso())); back=s.PARTS[lp]['name']
         return s.ok(name=s.name(p_user),part=back)
+    # ---------- 대표자 행사관리 (2026.12.20, tools/supabase-ceo.sql 과 같은 규칙) ----------
+    def ceo(s,uid): return uid in s.CEO and uid not in s.LEFT
+    @staticmethod
+    def ev_name(v):
+        import re
+        v=str(v or '').strip(); x=re.sub(r'\s*(총괄실장|본부장|파트장|팀장|실장|과장|차장|부장|대리|주임|사원|대표|이사|소장|원장|지도사|님)$','',v).strip()
+        return x if len(x)>=2 else v
+    @staticmethod
+    def ev_d(v):
+        import re
+        v=str(v or ''); return v[:10] if re.match(r'^\d{4}-\d{2}-\d{2}',v) else None
+    def ev_company(s,uid,d):
+        if d.get('quick') is True and d.get('coPicked') is not True: return ''
+        cid=str(d.get('companyId') or '')
+        if cid=='etc': return str((d.get('f') or {}).get('coName') or '').strip()
+        st=s.ROWS.get((uid,'funeral','state','settings'))
+        for c in ((st or {}).get('data') or {}).get('companies') or []:
+            if c.get('id')==cid and str(c.get('name') or '').strip(): return str(c['name']).strip()
+        if str(d.get('coNm') or '').strip(): return str(d['coNm']).strip()
+        return {'daehan':'대한선진(국향)','sjsanlim':'산림조합라이프'}.get(cid,'')
+    def ev_rows(s):
+        import re
+        kst=lambda ms:(datetime.datetime.utcfromtimestamp(ms/1000)+datetime.timedelta(hours=9)).strftime('%Y-%m-%d')
+        today=(datetime.datetime.utcnow()+datetime.timedelta(hours=9)).strftime('%Y-%m-%d')
+        by={}
+        for (u,ap,k,i),r in s.ROWS.items():
+            if ap=='funeral' and k=='case' and r.get('data') is not None: by.setdefault(i,[]).append(r)
+        out=[]
+        for cid,rs in by.items():
+            live=[r for r in rs if not r.get('deleted')]
+            r=sorted(rs,key=lambda x:(1 if x.get('deleted') else 0,-int(x.get('updated_at') or 0)))[0]
+            d=r['data']; f=d.get('f') or {}; sv=d.get('s') or {}; uid=r['user_id']; pr=s.PROF.get(uid) or {}
+            staff=s.ev_name(f.get('staff')) or s.ev_name(pr.get('name') or pr.get('login_id'))
+            co=s.ev_company(uid,d); grp='현진시닝' if '현진시닝' in re.sub(r'\s','',co) else '미확인' if not co else '그 외 타상조'
+            cr=d.get('created') if isinstance(d.get('created'),(int,float)) and 1e11<d['created']<1e13 else None
+            up=max(int(r.get('updated_at') or 0),int(d.get('updated') or 0) if isinstance(d.get('updated'),(int,float)) else 0)
+            dep=s.ev_d(f.get('depart')); recv=s.ev_d(f.get('recv'))
+            if not recv and cr:
+                recv=kst(cr)
+                if dep and recv>dep: recv=None
+            if not recv: recv=next((s.ev_d(f.get(x)) for x in ['depart','cremDate','hagwanDate','death'] if s.ev_d(f.get(x))),None)
+            if not recv and up: recv=kst(up)
+            steps=d.get('steps') or {}; conf,cby=False,''
+            if isinstance(steps.get('out'),(int,float)): conf,cby=True,'copy'
+            elif sv.get('sentAt'): conf,cby=True,'sent'
+            elif d.get('closed'): conf,cby=True,'closed'
+            elif (cr or up) and (cr or up)<1793286000000 and dep and dep<today and co and (str(f.get('place') or '').strip() or str(f.get('name') or '').strip()): conf,cby=True,'legacy'
+            out.append(dict(id=cid,no=re.sub(r'\s*번$','',str(f.get('eventNo') or '').strip()),staff=staff,co=co,client=str(f.get('company') or '').strip() if grp=='현진시닝' else '',grp=grp,
+                urn=str(sv.get('urnType') or '').strip(),um=str(sv.get('urnAsk') or ''),recv=recv,dep=dep,conf=conf,cby=cby,sent=sv.get('sentAt') or None,
+                closed=d.get('closed') or None,**{'del':not live},skip=cid in s.SKIP,copies=len(live),cr=cr,up=up or None,owner=uid,oname=pr.get('name') or pr.get('login_id') or ''))
+        return out
+    def f_dw_ceo_me(s,me):
+        if not s.ceo(me): return s.ok(ceo=False)
+        R=s.ev_rows(); u=s.user_of(me)
+        email=next((e for e,x in s.USERS.items() if x[1]==me),'')
+        return s.ok(ceo=True,email=email,name=(s.PROF.get(me) or {}).get('name',''),errors=0,backup=len(s.ROWS),
+            stats=dict(total=len(R),confirmed=sum(1 for r in R if r['conf'] and not r['del'] and not r['skip']),draft=sum(1 for r in R if not r['conf'] and not r['del']),
+                       deleted=sum(1 for r in R if r['del']),skip=sum(1 for r in R if r['skip'] and not r['del']),copies=sum(1 for r in R if r['copies']>1 and not r['del']),
+                       legacy=sum(1 for r in R if r['cby']=='legacy' and not r['del']),last=now_iso()))
+    def f_dw_ceo_events(s,me,p_from,p_to):
+        if not s.ceo(me): return s.no('denied')
+        a,b=s.ev_d(p_from),s.ev_d(p_to)
+        if not a or not b or b<a: return s.no('range')
+        rows=[r for r in s.ev_rows() if (r['recv'] and a<=r['recv']<=b) or (r['dep'] and a<=r['dep']<=b)]
+        rows.sort(key=lambda r:(r['recv'] or ''),reverse=True)
+        return s.ok(today=(datetime.datetime.utcnow()+datetime.timedelta(hours=9)).strftime('%Y-%m-%d'),rows=rows)
+    def f_dw_ceo_case_log(s,me,p_case):
+        if not s.ceo(me): return s.no('denied')
+        return s.ok(log=[l for l in s.EVLOG if l['case']==p_case][::-1])
+    def f_dw_ceo_skip(s,me,p_case,p_on):
+        if not s.ceo(me): return s.no('denied')
+        (s.SKIP.add if p_on else s.SKIP.discard)(p_case); s.EVLOG.append(dict(case=p_case,at=now_iso(),action='skip' if p_on else 'unskip',by=s.name(me),before={},after={'skip':bool(p_on)})); return s.ok()
+    def f_dw_ceo_restore(s,me,p_case):
+        if not s.ceo(me): return s.no('denied')
+        rs=[(k,r) for k,r in s.ROWS.items() if k[1]=='funeral' and k[2]=='case' and k[3]==p_case and r.get('data') is not None]
+        if any(not r.get('deleted') for k,r in rs): return s.no('live')
+        if not rs: return s.no('nocase')
+        k,r=max(rs,key=lambda x:x[1].get('updated_at') or 0); r['deleted']=False; r['updated_at']=s.now_ms(); r['device']='restore'; r['server_at']=now_iso()
+        s.EVLOG.append(dict(case=p_case,at=now_iso(),action='restore_req',by=s.name(me),before={},after={})); return s.ok(owner_name=s.name(k[0]))
+    def f_dw_ceo_rebuild(s,me):
+        if not s.ceo(me): return s.no('denied')
+        return s.ok(cases=len(s.ev_rows()))
+    def f_dw_ceo_api_keys(s,me):
+        if not s.ceo(me): return s.no('denied')
+        return s.ok(keys=[dict(k) for k in s.KEYS])
+    def f_dw_ceo_api_key_new(s,me,p_name):
+        if not s.ceo(me): return s.no('denied')
+        k='dwk_'+uuid.uuid4().hex+'abcd1234'[:8]; s.KEYS.append(dict(id=str(uuid.uuid4()),name=p_name or 'ChatGPT 행사수첩',tail=k[-4:],created_at=now_iso(),last_used_at=None,revoked_at=None,calls=0)); return s.ok(key=k,id=s.KEYS[-1]['id'])
+    def f_dw_ceo_api_key_off(s,me,p_id):
+        if not s.ceo(me): return s.no('denied')
+        for k in s.KEYS:
+            if k['id']==p_id: k['revoked_at']=now_iso()
+        return s.ok()
 def wire(ctx,srv,mockjs):
     ctx.route('**/vendor/supabase.js', lambda r: r.fulfill(status=200,content_type='application/javascript',body=mockjs))
     for n,f in [('mockUpdatePw',srv.updatepw),('mockAuth',srv.auth),('mockSignUp',srv.signup),('mockGetUser',srv.getuser),('mockRpc',srv.rpc),('mockSelect',srv.select),('mockUpsert',srv.upsert),('mockStorage',srv.storage)]: ctx.expose_binding(n,f)
