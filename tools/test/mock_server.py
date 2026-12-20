@@ -637,7 +637,9 @@ class Srv:
             elif (cr or up) and (cr or up)<1793286000000 and dep and dep<today and co and (str(f.get('place') or '').strip() or str(f.get('name') or '').strip()): conf,cby=True,'legacy'
             out.append(dict(id=cid,no=re.sub(r'\s*번$','',str(f.get('eventNo') or '').strip()),staff=staff,co=co,client=str(f.get('company') or '').strip() if grp=='현진시닝' else '',grp=grp,
                 urn=str(sv.get('urnType') or '').strip(),um=str(sv.get('urnAsk') or ''),recv=recv,dep=dep,conf=conf,cby=cby,sent=sv.get('sentAt') or None,
-                closed=d.get('closed') or None,**{'del':not live},skip=cid in s.SKIP,copies=len(live),cr=cr,up=up or None,owner=uid,oname=pr.get('name') or pr.get('login_id') or ''))
+                closed=d.get('closed') or None,**{'del':not live},skip=cid in s.SKIP,copies=len(live),cr=cr,up=up or None,owner=uid,oname=pr.get('name') or pr.get('login_id') or '',
+                place=str(f.get('place') or '').strip()[:80],prod=str(f.get('product') or '').strip()[:80],
+                meth='매장' if str(f.get('method') or '').strip()=='매장' else '화장' if (str(f.get('method') or '').strip()=='화장' or str(f.get('cremName') or '').strip() or str(f.get('cremDate') or '').strip()) else ''))
         return out
     def f_dw_ceo_me(s,me):
         if not s.ceo(me): return s.ok(ceo=False)

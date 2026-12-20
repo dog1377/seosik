@@ -3,7 +3,7 @@
     python3 tools/test/ceo.py            (tools/test/run.sh 가 웹서버를 띄우고 부름)
 
 확인: 대표 계정만 집계가 보임(직원 · 다른 파트장은 「대표 전용」 안내만, 집계 함수도 안 부름) · 숫자(이번 달 · 분류 · 유골함 · 담당자) ·
-자연어 검색 예시 7개 · 엑셀 6시트(openpyxl · LibreOffice 로 열기) · 휴대폰 · 폴드 접힘/펼침 · PC, 밝은/어두운 화면 오류 0건 · 가로 밀림 없음 ·
+자연어 검색 예시 7개 · 엑셀(요약 · 담당자마다 세부내역 · 행사 전체 · 통계 4시트, openpyxl · LibreOffice 로 열기) · 휴대폰 · 폴드 접힘/펼침 · PC, 밝은/어두운 화면 오류 0건 · 가로 밀림 없음 ·
 장례업무 첫 화면 · 왼쪽 메뉴의 「대표 행사관리」는 대표 계정만. 화면 캡처는 tools/test/out/ceo-*.png
 """
 import base64
@@ -38,7 +38,7 @@ NOW = int(datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None).time
 def case(cid, co, no='', staff='', recv=None, dep=None, urn='', ask='', out=True, sent=False, client='', extra=None):
     d = {'id': cid, 'created': NOW - 86400000, 'updated': NOW, 'companyId': co,
          'f': {'eventNo': no, 'staff': staff, 'company': client, 'recv': (D(recv) + 'T09:00') if recv else '',
-               'depart': (D(dep) + 'T07:30') if dep else '', 'place': '부산전문', 'name': '홍길동', 'chief': '홍아들', 'chiefTel': '010-0000-0000'},
+               'depart': (D(dep) + 'T07:30') if dep else '', 'place': '부산전문', 'product': '일반 270', 'method': '화장', 'name': '홍길동', 'chief': '홍아들', 'chiefTel': '010-0000-0000'},
          's': {'urnType': urn, 'urnAsk': ask}}
     if out:
         d['steps'] = {'out': NOW}
@@ -110,16 +110,22 @@ def main():
         big = p.inner_text('.kp .big').replace('\n', '')
         if big != f'{EXP_MONTH}건':
             problems.append(f'이번 달 건수 {big} (기대 {EXP_MONTH}건)')
-        tiles = p.eval_on_selector_all('.narrow-only .tile', 'els => els.map(e => e.innerText.replace(/\\s+/g, ""))')
-        want = ['현진시닝450%', '그외타상조337.5%', '업체미확인1건', '유골함미확인2건']
+        tiles = p.eval_on_selector_all('#coBox .ln', 'els => els.map(e => e.innerText.replace(/\\s+/g, ""))')
+        want = ['현진시닝50%4건', '그외타상조37.5%3건', '업체미확인확인1건']
         if tiles != want:
-            problems.append(f'타일 {tiles} (기대 {want})')
+            problems.append(f'업체별 {tiles} (기대 {want})')
+        subs = sorted(p.eval_on_selector_all('#coBox .lsub', 'els => els.map(e => e.innerText.replace(/\\s+/g, ""))'))
+        if subs != ['고이장례연구소1건', '농협상조1건', '디더블유1건']:
+            problems.append(f'업체별 타상조 업체 {subs}')
+        chk = p.eval_on_selector_all('#chkBox .ln', 'els => els.map(e => e.innerText.replace(/\\s+/g, ""))')
+        if '유골함미확인2건' not in chk or '임시작성1건' not in chk:
+            problems.append(f'확인할 것 {chk}')
         staff = p.eval_on_selector_all('.lr .nm', 'els => els.map(e => e.firstChild.textContent.trim())')
         if staff[:3] != ['서영우', '김철수', '이기현']:
             problems.append(f'담당자 순위 {staff}')
         p.screenshot(path=str(OUT / 'ceo-home-390.png'), full_page=True)
         # 타일 누르면 목록
-        p.click('.narrow-only .tile >> nth=1')
+        p.click('#coBox .ln >> nth=1')
         p.wait_for_selector('#lcnt')
         if p.inner_text('#lcnt') != '3건':
             problems.append(f'타상조 목록 {p.inner_text("#lcnt")} (기대 3건)')
@@ -177,21 +183,30 @@ def main():
             import openpyxl
             wb = openpyxl.load_workbook(xf)
             names = wb.sheetnames
-            if names != ['1. 전체 행사목록', '2. 담당자별 행사 건수', '3. 업체별 행사 건수', '4. 유골함 종류별 집계', '5. 일자별 행사 건수', '6. 월별 비교 통계']:
+            if names != ['요약', '서영우', '김철수', '이기현', '행사 전체', '업체별', '유골함 종류별', '일자별', '월별 비교']:
                 problems.append(f'엑셀 시트 {names}')
-            ws = wb[names[0]]
-            if ws.max_row != EXP_MONTH + 1 or ws['A1'].value != '행사번호' or not isinstance(ws['F2'].value, datetime.datetime):
-                problems.append(f'엑셀 1시트 줄 {ws.max_row} · A1 {ws["A1"].value} · F2 {type(ws["F2"].value)}')
-            s2 = wb[names[1]]
-            tot = [r for r in s2.iter_rows(values_only=True) if r[1] == '합계']
+            ws = wb['행사 전체']
+            if ws.max_row != EXP_MONTH + 1 or ws['A1'].value != '행사번호' or not isinstance(ws['C2'].value, datetime.datetime) or ws['G2'].value != '부산전문':
+                problems.append(f'엑셀 행사 전체 줄 {ws.max_row} · A1 {ws["A1"].value} · C2 {type(ws["C2"].value)} · G2 {ws["G2"].value}')
+            tot = [r for r in wb['요약'].iter_rows(values_only=True) if len(r) > 2 and r[1] == '합계']
             if not tot or tot[0][2] != EXP_MONTH:
-                problems.append(f'엑셀 담당자 합계 {tot}')
-            s5 = wb[names[4]]
+                problems.append(f'엑셀 요약 합계 {tot}')
+            sw = wb['서영우']
+            rows7 = list(sw.iter_rows(values_only=True))
+            if '서영우' not in str(rows7[0][0]) or rows7[6][0] != '행사번호':
+                problems.append(f'엑셀 서영우 머리 {rows7[0][0]} · {rows7[6][:3]}')
+            data = [r for r in rows7[7:] if r[0] != '합계']
+            if len(data) != 5 or any(r[4] != '부산전문' or r[5] != '일반 270' or r[6] != '화장' for r in data) or rows7[-1][0] != '합계':
+                problems.append(f'엑셀 서영우 세부내역 {data} · 끝 {rows7[-1][:4]}')
+            if sw.freeze_panes != 'A8' or not sw.auto_filter.ref:
+                problems.append(f'엑셀 서영우 고정 {sw.freeze_panes} · 거르기 {sw.auto_filter.ref}')
+            s5 = wb['일자별']
             if s5.max_row - 1 != T.day:
                 problems.append(f'엑셀 일자별 {s5.max_row - 1}일 (기대 {T.day}일)')
-            for r in wb[names[0]].iter_rows(values_only=True):
-                if any(x in ('홍길동', '홍아들', '010-0000-0000') for x in r):
-                    problems.append('엑셀에 개인정보')
+            for n in names:
+                for r in wb[n].iter_rows(values_only=True):
+                    if any(x in ('홍길동', '홍아들', '010-0000-0000') for x in r):
+                        problems.append(f'엑셀 {n} 시트에 개인정보')
         except Exception as e:  # noqa: BLE001
             problems.append(f'엑셀 열기 실패(openpyxl): {e}')
         soffice = shutil.which('soffice') or shutil.which('libreoffice')
@@ -199,7 +214,7 @@ def main():
             with tempfile.TemporaryDirectory() as td:
                 r = subprocess.run([soffice, '--headless', '--convert-to', 'csv', '--outdir', td, str(xf)], capture_output=True, text=True, timeout=120)
                 csv = list(pathlib.Path(td).glob('*.csv'))
-                if r.returncode or not csv or '행사번호' not in csv[0].read_text(encoding='utf-8', errors='replace'):
+                if r.returncode or not csv or '합계' not in csv[0].read_text(encoding='utf-8', errors='replace'):
                     problems.append(f'엑셀 열기 실패(LibreOffice): {r.stderr.strip()[:200]}')
         # 설정 · 연동 키
         p.click('[data-tab="set"]'); p.wait_for_selector('[data-act="newkey"]')
@@ -264,7 +279,7 @@ def main():
     if problems:
         print('대표 화면 점검 실패:\n  ' + '\n  '.join(problems))
         sys.exit(1)
-    print('대표 행사관리 점검 통과 (이번 달 %d건 · 자연어 7개 · 엑셀 6시트 · 화면 %d가지)' % (EXP_MONTH, 1 + (2 if QUICK else 6)))
+    print('대표 행사관리 점검 통과 (이번 달 %d건 · 자연어 7개 · 엑셀 9시트 · 화면 %d가지)' % (EXP_MONTH, 1 + (2 if QUICK else 6)))
 
 
 if __name__ == '__main__':

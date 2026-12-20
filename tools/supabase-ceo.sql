@@ -4,7 +4,7 @@
 -- 하는 일
 --   ① 이관 전 백업: dw_records 의 장례업무 기록(행사 · 봉투 · 설정)을 dw_records_bak_20261220 에 그대로 복사 (처음 한 번만)
 --   ② 대표 지정: dw_ceo 표에 대표 계정의 고유번호(uuid)만 넣음 — 이름으로 권한을 주지 않음, 앱에서는 못 바꿈
---   ③ 대표 집계표 dw_ev: 행사 하나에 한 줄(행사번호 · 담당자 · 업체 · 유골함 · 접수일 · 발인일 · 상태 · 등록/수정일만)
+--   ③ 대표 집계표 dw_ev: 행사 하나에 한 줄(행사번호 · 담당자 · 업체 · 장소 · 상품 · 화장/매장 · 유골함 · 접수일 · 발인일 · 상태 · 등록/수정일만)
 --      직원이 저장해서 dw_records 가 바뀌면 서버 트리거가 바로 맞춤 → 앱 · PC 가 꺼져 있어도 됨
 --      집계 오류가 나도 직원 저장은 막지 않음(dw_ev_err 에 적기만)
 --   ④ 대표 화면 함수 (대표 계정만, 다른 계정은 denied)
@@ -60,6 +60,10 @@ create table if not exists public.dw_ev (
   first_seen  timestamptz not null default now(),
   last_seen   timestamptz not null default now()
 );
+-- 세부내역 칸 (2026.12.20 추가 — 장례식장 · 상품 이름 · 화장/매장, 개인정보 아님)
+alter table public.dw_ev add column if not exists place   text not null default '';
+alter table public.dw_ev add column if not exists product text not null default '';
+alter table public.dw_ev add column if not exists method  text not null default '';   -- 화장 | 매장 | ''
 create index if not exists dw_ev_recv on public.dw_ev (recv_date);
 create index if not exists dw_ev_depart on public.dw_ev (depart_date);
 alter table public.dw_ev enable row level security;
@@ -163,7 +167,7 @@ declare
   d jsonb; f jsonb; s jsonb;
   o public.dw_ev%rowtype;
   had boolean;
-  v_staff text; v_co text; v_grp text; v_client text; v_no text;
+  v_staff text; v_co text; v_grp text; v_client text; v_no text; v_place text; v_prod text; v_meth text;
   v_recv date; v_dep date; v_cr bigint; v_up bigint;
   v_conf boolean := false; v_cby text := '';
   v_sent timestamptz; v_closed timestamptz;
@@ -200,6 +204,11 @@ begin
   v_co := public.dw_ev_company(r.user_id, d);
   v_grp := public.dw_ev_group(v_co);
   v_client := case when v_grp = '현진시닝' then btrim(coalesce(f ->> 'company', '')) else '' end;
+  v_place := left(btrim(coalesce(f ->> 'place', '')), 80);
+  v_prod := left(btrim(coalesce(f ->> 'product', '')), 80);
+  v_meth := case when btrim(coalesce(f ->> 'method', '')) = '매장' then '매장'
+                 when btrim(coalesce(f ->> 'method', '')) = '화장' or btrim(coalesce(f ->> 'cremName', '')) <> '' or btrim(coalesce(f ->> 'cremDate', '')) <> '' then '화장'
+                 else '' end;
 
   v_cr := case when coalesce(d ->> 'created', '') ~ '^[0-9]{12,13}$' then (d ->> 'created')::bigint end;
   v_up := greatest(coalesce(r.updated_at, 0), case when coalesce(d ->> 'updated', '') ~ '^[0-9]{12,13}$' then (d ->> 'updated')::bigint else 0 end);
@@ -225,18 +234,20 @@ begin
 
   nw := jsonb_build_object('owner_id', r.user_id, 'event_no', v_no, 'staff_name', v_staff, 'co_name', v_co, 'co_client', v_client, 'co_group', v_grp,
           'urn_type', btrim(coalesce(s ->> 'urnType', '')), 'urn_mode', coalesce(s ->> 'urnAsk', ''), 'recv_date', v_recv, 'depart_date', v_dep,
-          'confirmed', v_conf, 'sent_at', v_sent, 'closed_at', v_closed, 'deleted', v_del, 'copies', live);
+          'confirmed', v_conf, 'sent_at', v_sent, 'closed_at', v_closed, 'deleted', v_del, 'copies', live,
+          'place', v_place, 'product', v_prod, 'method', v_meth);
 
   insert into public.dw_ev as e (case_id, owner_id, event_no, staff_name, co_name, co_client, co_group, urn_type, urn_mode, recv_date, depart_date,
-                                 confirmed, confirm_by, sent_at, closed_at, deleted, copies, created_ms, updated_ms)
+                                 confirmed, confirm_by, sent_at, closed_at, deleted, copies, created_ms, updated_ms, place, product, method)
   values (cid, r.user_id, v_no, v_staff, v_co, v_client, v_grp, nw ->> 'urn_type', nw ->> 'urn_mode', v_recv, v_dep,
-          v_conf, v_cby, v_sent, v_closed, v_del, live, v_cr, nullif(v_up, 0))
+          v_conf, v_cby, v_sent, v_closed, v_del, live, v_cr, nullif(v_up, 0), v_place, v_prod, v_meth)
   on conflict (case_id) do update set
     owner_id = excluded.owner_id, event_no = excluded.event_no, staff_name = excluded.staff_name, co_name = excluded.co_name,
     co_client = excluded.co_client, co_group = excluded.co_group, urn_type = excluded.urn_type, urn_mode = excluded.urn_mode,
     recv_date = excluded.recv_date, depart_date = excluded.depart_date, confirmed = excluded.confirmed, confirm_by = excluded.confirm_by,
     sent_at = excluded.sent_at, closed_at = excluded.closed_at, deleted = excluded.deleted, copies = excluded.copies,
-    created_ms = coalesce(excluded.created_ms, e.created_ms), updated_ms = excluded.updated_ms, last_seen = now();
+    created_ms = coalesce(excluded.created_ms, e.created_ms), updated_ms = excluded.updated_ms, last_seen = now(),
+    place = excluded.place, product = excluded.product, method = excluded.method;
 
   -- 이력: 수집 항목이 바뀐 것만 (전후 값)
   if not had then
@@ -245,9 +256,12 @@ begin
   end if;
   od := jsonb_build_object('owner_id', o.owner_id, 'event_no', o.event_no, 'staff_name', o.staff_name, 'co_name', o.co_name, 'co_client', o.co_client, 'co_group', o.co_group,
           'urn_type', o.urn_type, 'urn_mode', o.urn_mode, 'recv_date', o.recv_date, 'depart_date', o.depart_date,
-          'confirmed', o.confirmed, 'sent_at', o.sent_at, 'closed_at', o.closed_at, 'deleted', o.deleted, 'copies', o.copies);
+          'confirmed', o.confirmed, 'sent_at', o.sent_at, 'closed_at', o.closed_at, 'deleted', o.deleted, 'copies', o.copies,
+          'place', o.place, 'product', o.product, 'method', o.method);
   ch := '{}'::jsonb; bf := '{}'::jsonb;
   for k in select jsonb_object_keys(nw) loop
+    -- 세부내역 칸은 처음 채울 때(예전 값 없음)는 이력에 안 남김
+    if k in ('place', 'product', 'method') and coalesce(od ->> k, '') = '' then continue; end if;
     if (nw -> k) is distinct from (od -> k) then ch := ch || jsonb_build_object(k, nw -> k); bf := bf || jsonb_build_object(k, od -> k); end if;
   end loop;
   if ch = '{}'::jsonb then return; end if;
@@ -361,7 +375,8 @@ begin
         'urn', e.urn_type, 'um', e.urn_mode, 'recv', e.recv_date, 'dep', e.depart_date,
         'conf', e.confirmed, 'cby', e.confirm_by, 'sent', e.sent_at, 'closed', e.closed_at,
         'del', e.deleted, 'skip', e.skip, 'copies', e.copies, 'cr', e.created_ms, 'up', e.updated_ms,
-        'owner', e.owner_id, 'oname', coalesce(nullif(btrim(p.name), ''), p.login_id, ''))
+        'owner', e.owner_id, 'oname', coalesce(nullif(btrim(p.name), ''), p.login_id, ''),
+        'place', e.place, 'prod', e.product, 'meth', e.method)
         order by e.recv_date desc nulls last, e.case_id)
       from public.dw_ev e left join public.dw_profiles p on p.user_id = e.owner_id
       where (e.recv_date between a and b) or (e.depart_date between a and b)), '[]'::jsonb));
