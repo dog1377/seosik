@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="icons/gukhwa-apple-180.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="app-version" content="2026.12.25-4">
+<meta name="app-version" content="2026.12.25-5">
 <!-- 첫 화면 가림 (2026.11.14, 사용자: 「새로고침하면 예전 UI · UX 가 0.1초 정도 나오면서 지금 화면이 보임 → 확실하게 수정」)
      원인: 화면을 다 읽기 전(큰 스크립트를 읽는 동안)에 브라우저가 반쯤 읽은 화면을 먼저 그림 → 아직 새 디자인 · 첫 화면이 안 들어간 모습이 잠깐 보임.
      고침: ① 모든 화면 꾸밈(<style>)을 <head> 로 올림 (build.py hoist) ② 이 조각을 <head> 맨 앞에 넣어 화면을 잠깐 투명하게 →
@@ -7937,16 +7937,20 @@ const urnHqOk=c=>!!c&&(isHJ(c)||(c.s||{}).urnPay==='본사송금');
    → 시안 2(정산에서 한 번에) · 「수금 · 유골함 · 기타추가 이 세 가지가 본사송금으로」). s.hqAll = 'yes' | 'no'.
    「네」 → s.pay · s.urnPay · 추가 줄마다 pay = '본사송금'(저장값을 바꿔 두므로 계산 · 카톡 · 영수증은 원래 길 그대로), 결제 질문 두 개는 건너뜀, 새 추가 줄도 본사송금.
    제단 · 관꽃장식 추가는 따로(그대로 묻기). 「아니요」로 바꾸면 본사송금이던 세 가지를 현금으로 되돌림. 추가 줄은 현진시닝만 「본사송금」 버튼(이미 본사송금이면 다른 업체도 보임) */
-const hqAllOk=c=>!!c&&(isHJ(c)||(c.s||{}).hqAll==='yes');
-const hqAllOn=c=>!!c&&(c.s||{}).hqAll==='yes';
-const exPay0=c=>hqAllOn(c)?'본사송금':'현금';
-const exHq=(c,x)=>hqAllOk(c)||x.pay==='본사송금';
-function hqAllSet(c,on){ const s=S(c), was=s.hqAll==='yes', H='본사송금';   /* 「네」 전 결제를 s.hqPrev 에 두었다가 「아니요」면 되돌림(없으면 현금) */
-  if(on&&!was) s.hqPrev={pay:s.pay||'현금',urnPay:s.urnPay||'현금',ex:Object.fromEntries((s.extras||[]).map(x=>[x.id,x.pay||'']))};
-  s.hqAll=on?'yes':'no';
-  if(on){ s.pay=H; s.urnPay=H; (s.extras||[]).forEach(x=>{ x.pay=H; }); }
-  else if(was){ const P=s.hqPrev||{}, back=v=>v&&v!==H?v:'현금';
-    if(s.pay===H) s.pay=back(P.pay); if(s.urnPay===H) s.urnPay=back(P.urnPay); (s.extras||[]).forEach(x=>{ if(x.pay===H) x.pay=back((P.ex||{})[x.id]); }); delete s.hqPrev; } }
+/* 한 번에 고르기 (2026.12.25 사용자 「현진시닝 카드결제 · 현금결제 시 영수증 카톡도 거기에 맞게 · 정산 카톡에는 카드시에 카드라고 표기하고 금액 계산」)
+   s.hqAll = 'card'(모두 카드) | 'cash'(모두 현금) | 'yes'(모두 본사송금, 예전 「네」 그대로) | 'no'(따로). 카드는 보내는금액이 본사송금과 같고, 카톡 「(카드)」 · 카드결제 양식이 나감 */
+const HQ_OPTS=[['card','카드'],['cash','현금'],['yes','본사송금'],['no','따로']];
+function hqPay(s){ return ({card:'카드',cash:'현금',yes:'본사송금'})[(s||{}).hqAll]||''; }
+const hqAllOk=c=>!!c&&(isHJ(c)||!!hqPay(c.s));
+const hqAllOn=c=>!!c&&!!hqPay(c.s);
+const exPay0=c=>hqPay(c.s)||'현금';
+const exHq=(c,x)=>isHJ(c)||(c.s||{}).hqAll==='yes'||x.pay==='본사송금';
+function hqAllSet(c,v){ const s=S(c), was=hqPay(s);   /* 고르기 전 결제를 s.hqPrev 에 두었다가 「따로」면 되돌림(없으면 현금) */
+  if(v!=='no'&&!was) s.hqPrev={pay:s.pay||'현금',urnPay:s.urnPay||'현금',ex:Object.fromEntries((s.extras||[]).map(x=>[x.id,x.pay||'']))};
+  s.hqAll=v; const H=hqPay(s);
+  if(H){ s.pay=H; s.urnPay=H; (s.extras||[]).forEach(x=>{ x.pay=H; }); }
+  else if(was){ const P=s.hqPrev||{}, back=o=>o&&o!==was?o:'현금';
+    if(s.pay===was) s.pay=back(P.pay); if(s.urnPay===was) s.urnPay=back(P.urnPay); (s.extras||[]).forEach(x=>{ if(x.pay===was) x.pay=back((P.ex||{})[x.id]); }); delete s.hqPrev; } }
 const seg2=(key,val,attr='data-seg',hq=key==='pay'&&attr==='data-seg')=>`<div class="seg" ${attr}="${key}"><button type="button" data-v="현금" aria-pressed="${val==='현금'}">현금</button><button type="button" data-v="카드" aria-pressed="${val==='카드'}">카드</button>${hq?`<button type="button" data-v="본사송금" aria-pressed="${val==='본사송금'}">본사송금</button>`:''}</div>`;   /* 상품 수금만 본사송금 (2026.11.13) */
 /* 금액 칸: 숫자만 넣으면 만원, 1000 이상이면 원. 옆에 단위, 아래에 실제 금액 */
 function amtUnit(v){ const t=String(v??'').replace(/,/g,'').trim(); if(!t) return '만원'; if(!/^\d+(\.\d+)?$/.test(t)) return ''; return Number(t)>=1000?'원':'만원'; }
@@ -8003,7 +8007,7 @@ const SCR=[
   {id:'chodo',g:'recv',kind:'amt',key:'chodo',q:'초도는 얼마 받았습니까?',sub:'전부 실장 봉투로 들어갑니다.'},
   {id:'kit',g:'recv',kind:'amt',key:'kit',q:'키트는 얼마 받았습니까?',sub:'본부장 · 실장이 반씩 나눕니다.'},
   {id:'lunch',g:'recv',kind:'amt',key:'lunch',q:'도시락은 얼마 받았습니까?',sub:'본부장 · 실장이 반씩 나눕니다.'},
-  {id:'hqAll',g:'collect',kind:'hqAll',key:'hqAll',q:'수금 · 유골함 · 추가를 본사에서 일괄 카드결제했습니까?',sub:'「네」면 상품 수금 · 유골함 · 기타추가가 모두 본사송금으로 잡혀 보내는금액에 더하지 않습니다. 유골함 우리 몫은 실장님 몫 줄로 빠집니다. 제단 · 관꽃장식 추가는 따로 묻습니다.',when:hqAllOk},
+  {id:'hqAll',g:'collect',kind:'hqAll',key:'hqAll',q:'수금 · 유골함 · 추가는 어떻게 받았습니까?',sub:'고른 대로 정산 카톡과 영수증에 들어갑니다. 카드 · 본사송금이면 보내는금액에 더하지 않고, 유골함 우리 몫은 실장님 몫 줄로 빠집니다. 서로 다르게 받았으면 「따로」를 누르십시오. 제단 · 관꽃장식 추가는 따로 묻습니다.',when:hqAllOk},
   {id:'collect',g:'collect',kind:'amt',scope:'f',key:'collect',q:'상품 수금액은 얼마입니까?',sub:'상품 수금 금액만 입력하십시오. 제단 · 유골함 · 추가 항목은 따로 물어봅니다.',warn:true},
   {id:'pay',g:'collect',kind:'pay',key:'pay',q:'상품 수금은 어떻게 받았습니까?',sub:'카드 · 본사송금이면 보내는금액에 더하지 않습니다. 본사송금은 고객이 본사 계좌로 바로 보낸 경우입니다.',when:c=>toWon(c.f.collect)>0&&!hqAllOn(c)},
   {id:'urnAsk',g:'urn',kind:'urnAsk',key:'urnAsk',q:'유골함은 판매였습니까, 제공이었습니까?',sub:'제공이면 유골함 이름과 원가만 정산 카톡에 적고, 보내는금액 · 봉투 · 수당에는 넣지 않습니다.'},
@@ -8031,7 +8035,7 @@ const SCR=[
   {id:'done',g:'done',kind:'done',q:'정산이 끝났습니다',sub:c=>c.closed?'종결된 행사라 보기 · 복사만 할 수 있습니다.':'줄을 누르면 그 질문으로 돌아가 수정할 수 있습니다.'},
 ];
 // 「없음」를 누를 때 이미 넣은 값이 있으면 지움 (한 번 더 눌러야 지움)
-const YN_DATA={urnAsk:[c=>['urnCollect','urnCost','urnDisc','urnType'].some(k=>sv(c,k)),s=>{ ['urnCollect','urnCost','urnDisc','urnType'].forEach(k=>{ s[k]=''; }); s.urnPay=s.hqAll==='yes'?'본사송금':'현금'; }],
+const YN_DATA={urnAsk:[c=>['urnCollect','urnCost','urnDisc','urnType'].some(k=>sv(c,k)),s=>{ ['urnCollect','urnCost','urnDisc','urnType'].forEach(k=>{ s[k]=''; }); s.urnPay=hqPay(s)||'현금'; }],
   flowerSaleAsk:[c=>!!sv(c,'flowerSale'),s=>{ s.flowerSale=''; }],
   extraAsk:[exData,s=>{ s.extras=[]; }],
   mgrAsk:[miData,s=>{ s.minus=[]; }]};
@@ -8120,9 +8124,9 @@ function stepBody(id,c,all){
   if(id==='collect') return `<p class="must">상품 수금 금액만 입력하십시오. 제단 · 유골함 · 추가 항목은 각 단계에서 따로 넣습니다.</p>
     <label class="f wz-big">상품 수금 금액${amtIn('data-sf="collect"',f.collect,'예: 257.5')}</label>
     ${(n=>`<p class="calc altar-net" data-altar-note="collect" ${n?'':'hidden'}>${esc(n)}</p>`)(altarNotes(c).collect)}
-    ${hqAllOk(c)?`<label class="f">본사 일괄 카드결제 <span class="lbl-sub">수금 · 유골함 · 추가</span><div class="seg" data-hqseg="hqAll"><button type="button" data-v="yes" aria-pressed="${s.hqAll==='yes'}">네, 일괄</button><button type="button" data-v="no" aria-pressed="${s.hqAll!=='yes'}">아니요, 따로</button></div></label>`:''}
+    ${hqAllOk(c)?`<label class="f">한 번에 고르기 <span class="lbl-sub">수금 · 유골함 · 추가</span><div class="seg" data-hqseg="hqAll">${HQ_OPTS.map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${hqPay(s)?s.hqAll===v:v==='no'}">${l}</button>`).join('')}</div></label>`:''}
     <label class="f">결제${seg2('pay',s.pay||'현금')}</label>
-    <p class="note">카드 · 본사송금 수금은 보내는금액에 더하지 않습니다.${hqAllOk(c)?' 「네, 일괄」이면 수금 · 유골함 · 추가가 모두 본사송금이 됩니다.':''}</p>`;
+    <p class="note">카드 · 본사송금 수금은 보내는금액에 더하지 않습니다.${hqAllOk(c)?' 「한 번에 고르기」를 누르면 수금 · 유골함 · 추가 결제가 모두 같이 바뀝니다.':''}</p>`;
   if(id==='urn'){
     if(!all && !urnHas(s)) return `<div class="wz-choice"><button type="button" data-wz-urn="yes"><b>있음</b><small>수금 · 원가 넣기</small></button><button type="button" data-wz-urn="no" aria-pressed="${s.urnAsk==='no'}"><b>없음</b><small>다음 단계로</small></button></div>`;
     const um=`<label class="f">유골함<div class="seg" data-urnmode="1"><button type="button" data-v="yes" aria-pressed="${!urnGive(s)}">판매</button><button type="button" data-v="give" aria-pressed="${urnGive(s)}">제공</button></div></label>`;
@@ -8193,7 +8197,7 @@ function wzScreen(c,id){
   else if(x.kind==='who') body=`${rcWhoFields(c)}<div class="wz-result"><div><span>양식 둘째 줄</span><b id="rcWhoPrev"></b></div></div>${go()}`;
   else if(x.kind==='rcCard') body=`${rcCardFields(c)}${rcPrevBox('card','카드결제')}${go()}`;
   else if(x.kind==='rcCash') body=`${rcCashFields(c)}${rcPrevBox('cash','현금영수증')}${go()}`;
-  else if(x.kind==='hqAll') body=choice('data-wz-hq',x.key,[['yes','네, 일괄 결제'],['no','아니요, 따로']],s.hqAll||'');
+  else if(x.kind==='hqAll') body=choice('data-wz-hq',x.key,HQ_OPTS.map(([v,l])=>[v,v==='no'?l:'모두 '+l]),s.hqAll||'');
   else if(x.kind==='pay') body=choice('data-wz-pick',x.key,[['현금','현금'],['카드','카드'],...(x.key==='pay'||(x.key==='urnPay'&&urnHqOk(c))?[['본사송금','본사송금']]:[])],s[x.key]||'현금');
   else if(x.kind==='pick'){
     if(x.id==='sea'&&burialLater(c)) body=`<p class="calc later-note">장지 금액은 추후입금입니다. 종류를 먼저 골라 두면 금액이 들어올 때 이 종류로 나눕니다.</p>`;
@@ -8751,7 +8755,7 @@ $('#p-settle').addEventListener('click',e=>{
   { const um=b.closest('[data-urnmode]'); if(um){ const v=b.dataset.v;
     if(v==='give'&&['urnCollect','urnDisc'].some(k=>String(s[k]||'').trim())){ arm(b,'한 번 더 누르면 판매 금액을 지웁니다',()=>{ s.urnCollect=''; s.urnDisc=''; s.urnAsk='give'; touched(); renderSettle(); toast('판매 금액을 지웠습니다'); },{title:'유골함 판매 금액을 삭제하시겠습니까?',body:'제공으로 바꾸면 수금 · 할인이 삭제됩니다. 원가 · 종류는 그대로입니다.',ok:'삭제'}); return; }
     s.urnAsk=v; touched(); renderSettle(); return; } }
-  if(b.dataset.wzHq){ hqAllSet(c,b.dataset.v==='yes'); b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); touched(); wzGo(scrStep(c,wzAt(c),1)); return; }
+  if(b.dataset.wzHq){ hqAllSet(c,b.dataset.v); b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); touched(); wzGo(scrStep(c,wzAt(c),1)); return; }
   if(b.dataset.wzYn){
     const key=b.dataset.wzYn, dd=YN_DATA[key];
     const done=()=>{ b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); touched(); wzGo(scrStep(c,wzAt(c),1)); };
@@ -8762,7 +8766,7 @@ $('#p-settle').addEventListener('click',e=>{
     const v=b.dataset.wzUrn;
     if(v==='yes'){ s.urnAsk='yes'; touched(); renderSettle(); $('#p-settle [data-s="urnCollect"]')?.focus(); }
     else if(v==='no'){ s.urnAsk='no'; touched(); wzGo(scrStep(c,wzAt(c),1)); }
-    else arm(b,'한 번 더 누르면 유골함 값을 지웁니다',()=>{ ['urnCollect','urnCost','urnDisc','urnType'].forEach(k=>{ s[k]=''; }); s.urnPay=s.hqAll==='yes'?'본사송금':'현금'; s.urnAsk='no'; touched(); renderSettle(); toast('유골함 값을 지웠습니다'); },{title:'유골함 값을 삭제하시겠습니까?',body:'수금 · 원가 · 할인 · 종류가 삭제됩니다.',ok:'삭제'});
+    else arm(b,'한 번 더 누르면 유골함 값을 지웁니다',()=>{ ['urnCollect','urnCost','urnDisc','urnType'].forEach(k=>{ s[k]=''; }); s.urnPay=hqPay(s)||'현금'; s.urnAsk='no'; touched(); renderSettle(); toast('유골함 값을 지웠습니다'); },{title:'유골함 값을 삭제하시겠습니까?',body:'수금 · 원가 · 할인 · 종류가 삭제됩니다.',ok:'삭제'});
     return; }
   if(b.dataset.exQuick!==undefined){ const x={id:uid(),text:b.dataset.exQuick,amt:'',pay:exPay0(c)}; s.extras.push(x); touched(); renderSettle(); const el=document.querySelector(`[data-ex="${x.id}"][data-exf="text"]`); if(el){ el.focus(); el.setSelectionRange(el.value.length,el.value.length); } return; }
   if(b.dataset.miQuick!==undefined){ const x={id:uid(),who:'',amt:'',memo:b.dataset.miQuick}; (s.minus||(s.minus=[])).push(x); touched(); renderSettle(); const el=document.querySelector(`[data-mi="${x.id}"][data-mif="${x.memo?'amt':'memo'}"]`); if(el) el.focus(); return; }
@@ -8771,8 +8775,10 @@ $('#p-settle').addEventListener('click',e=>{
   if(b.hasAttribute('data-ov-clear')){ const was=s.sendOverride; s.sendOverride=''; document.querySelectorAll('#p-settle [data-s="sendOverride"]').forEach(x=>{ x.value=''; const bx=x.closest('.amt'); if(bx){ bx.querySelector('.amt-u').textContent=amtUnit(''); const r=bx.nextElementSibling; if(r&&r.classList.contains('amt-r')) r.textContent=amtRead(''); } });
     touched(); updSettle(); if(window.dwUndo) window.dwUndo('직접 넣은 보내는금액을 지웠습니다',()=>{ s.sendOverride=was; touched(); renderSettle(); }); return; }
   if(b.id==='copyComm'){ copyFrom($('#commText'),'수당 정산을 복사했습니다'); return; }
-  const hqs=b.closest('[data-hqseg]'); if(hqs){ hqAllSet(c,b.dataset.v==='yes'); touched(); renderSettle(); return; }
-  const seg=b.closest('[data-seg]'); if(seg){ if(seg.dataset.seg==='burialType') setBType(s,b.dataset.v); else s[seg.dataset.seg]=b.dataset.v; seg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); touched(); updSettle(); return; }
+  const hqs=b.closest('[data-hqseg]'); if(hqs){ hqAllSet(c,b.dataset.v); touched(); renderSettle(); return; }
+  const seg=b.closest('[data-seg]'); if(seg){ if(seg.dataset.seg==='burialType') setBType(s,b.dataset.v); else s[seg.dataset.seg]=b.dataset.v;
+    if((seg.dataset.seg==='pay'||seg.dataset.seg==='urnPay')&&hqPay(s)&&hqPay(s)!==b.dataset.v){ s.hqAll='no'; delete s.hqPrev; document.querySelectorAll('#p-settle [data-hqseg] button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v==='no'))); }   /* 하나만 다르게 고르면 「따로」 */
+    seg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); touched(); updSettle(); return; }
   const xs=b.closest('[data-exseg]'); if(xs){ const x=s.extras.find(y=>y.id===xs.dataset.exseg); if(x){ x.pay=x.pay===b.dataset.v?'':b.dataset.v; xs.querySelectorAll('button').forEach(y=>y.setAttribute('aria-pressed',String(y.dataset.v===x.pay))); touched(); updSettle(); } return; }
   if(b.dataset.exdel){ delRow(s,'extras',b.dataset.exdel,renderSettle,'추가내역'); return; }
   if(b.dataset.midel){ delRow(s,'minus',b.dataset.midel,renderSettle,'실장 몫'); return; }

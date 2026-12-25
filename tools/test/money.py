@@ -144,12 +144,23 @@ SETUP = r"""(()=>{
      Object.assign(c.f,{place:'부산착한 VIP2호',eventNo:'1',depart:'2026-11-30T08:00',collect:'257.5'});
      Object.assign(S(c),{pay:'현금',altarAmt:'100',altarPay:'현금',urnCollect:'90',urnCost:'25',urnDisc:'5',urnPay:'현금',urnType:'봉분골드천향',
        extras:[{id:'a',text:'남상복 6세트 추가',amt:'30',pay:'현금'},{id:'b',text:'여상복 4벌 추가',amt:'12',pay:'카드'}]});
-     hqAllSet(c,true); const t=settleText(c).split('\n');
+     hqAllSet(c,'yes'); const t=settleText(c).split('\n');
      r.push(t.filter(l=>/^(수금|유골함 |기타추가|\s+여상복|이승구|보내는금액)/.test(l)).map(l=>l.trim()).join(' / '), settleCalc(c).send, JSON.stringify(rcptSums(c).card+rcptSums(c).cash));
      r.push(scrOn(c,SCR[SCR_I('pay')]), scrOn(c,SCR[SCR_I('hqAll')]));
-     hqAllSet(c,false); r.push(S(c).pay+','+S(c).urnPay+','+S(c).extras.map(x=>x.pay).join(','), settleCalc(c).send);
+     hqAllSet(c,'no'); r.push(S(c).pay+','+S(c).urnPay+','+S(c).extras.map(x=>x.pay).join(','), settleCalc(c).send);
      const it=ckItem('남상복 6세트 추가 30만원(본사송금)'); r.push(it.text+'|'+it.won+'|'+it.pay);
      startCase(co('디더블유')); r.push(scrOn(curCase(),SCR[SCR_I('hqAll')]));
+     return r; })(),
+   hqCard:(()=>{ const r=[];   // 2026.12.25 현진시닝 모두 카드 · 모두 현금 → 카톡 표시 · 영수증 양식 · 보내는금액
+     startCase(co('현진시닝')); const c=curCase(); db.settleRules.mgrName='이승구실장';
+     Object.assign(c.f,{place:'부산착한 VIP2호',eventNo:'1',depart:'2026-11-30T08:00',collect:'257.5',company:'넥센타이어',customer:'서재원'});
+     Object.assign(S(c),{pay:'현금',altarAmt:'100',altarPay:'현금',urnCollect:'90',urnCost:'25',urnDisc:'5',urnPay:'현금',urnType:'봉분골드천향',
+       extras:[{id:'a',text:'남상복 6세트 추가',amt:'30',pay:'현금'},{id:'b',text:'여상복 4벌 추가',amt:'12',pay:'카드'}]});
+     const kk=()=>settleText(c).split('\n').filter(l=>/^(수금|유골함 |기타추가|\s+여상복|이승구|보내는금액)/.test(l)).map(l=>l.trim()).join(' / ');
+     const rc=()=>rcptForms(c).map(x=>x.title+' '+(x.text.match(/[\d,]+원/)||[''])[0]).join(' / ');
+     hqAllSet(c,'card'); r.push(kk(), rc(), scrOn(c,SCR[SCR_I('pay')]), scrOn(c,SCR[SCR_I('rcCard')]), exPay0(c));
+     hqAllSet(c,'cash'); r.push(kk(), rc());
+     hqAllSet(c,'yes'); r.push(rc()); hqAllSet(c,'no'); r.push(S(c).pay+','+S(c).urnPay+','+S(c).extras.map(x=>x.pay).join(','), rc());
      return r; })(),
    urnGive:(()=>{ const r=[];   // 2026.11.29 유골함 제공 → 카톡에 이름(제공) · 원가만, 보내는금액 · 봉투 · 수당 · 영수증 그대로
      startCase(co('디더블유')); const h=curCase(), s=S(h); db.settleRules.mgrName='이승구실장';
@@ -262,6 +273,11 @@ EXPECT = [
     ('현진시닝 본사 일괄 카드결제 (수금 · 유골함 · 추가 = 본사송금 · 보내는금액 = 제단 24 − 유골함 우리 몫 33 · 「아니요」면 현금으로 · 다른 업체는 질문 없음)', 'hqAll', [
         '수금 : 2,575,000원(본사송금) / 유골함 : 32만원(65만원)수금(90만원)할인(5만원)봉분골드천향(본사송금) / 기타추가 : 남상복 6세트 추가 30만원(본사송금) / 여상복 4벌 추가 12만원(본사송금) / 이승구실장 : -33만원 / 보내는금액 : -9만원',
         '-9만원', '0', False, True, '현금,현금,현금,카드', '3,685,000원', '남상복 6세트 추가|300000|본사송금', False]),
+    ('현진시닝 모두 카드 → 카톡 (카드) · 카드결제 양식 389.5 · 보내는금액 -9만원 / 모두 현금 → 현금영수증 · 보내는금액 380.5 / 본사송금 → 영수증 없음 / 따로 → 원래 결제로', 'hqCard', [
+        '수금 : 2,575,000원(카드) / 유골함 : 32만원(65만원)수금(90만원)할인(5만원)봉분골드천향(카드) / 기타추가 : 남상복 6세트 추가 30만원(카드) / 여상복 4벌 추가 12만원(카드) / 이승구실장 : -33만원 / 보내는금액 : -9만원',
+        '카드결제 3,895,000원', False, True, '카드',
+        '수금 : 2,575,000원(현금) / 유골함 : 32만원(65만원)수금(90만원)할인(5만원)봉분골드천향(현금) / 기타추가 : 남상복 6세트 추가 30만원(현금) / 여상복 4벌 추가 12만원(현금) / 보내는금액 : 3,805,000원',
+        '현금영수증 3,895,000원', '', '현금,현금,현금,카드', '카드결제 120,000원 / 현금영수증 3,775,000원']),
     ('유골함 제공 (카톡 「유골함 : 봉분골드천향(제공)」 · 「유골함원가 : 25만원」, 보내는금액 · 영수증 · 수당은 유골함 없이 · 받은 카톡도 제공으로 읽음)', 'urnGive', [
         '3,385,000원', '유골함 : 봉분골드천향(제공) / 유골함원가 : 25만원', '2,815,000원', 2575000, '유골함 :', 'give|봉분골드천향|250000|', '2,815,000원', False, True, True]),
     ('넘겨받은 행사 업체 맞추기 (같은 이름 → 내 업체 · 없으면 기타 업체 + 업체명 · 이름이 없으면 그대로)', 'coFix', ['true|현진시닝|false', 'true|없는상조|true', 'false|기타 업체|false']),
