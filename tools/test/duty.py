@@ -54,6 +54,7 @@ def main():
                   const c=[...document.querySelectorAll('.hf-c')], t=e=>e.innerText.replace(/\\s+/g,' ').trim(), d=n=>document.querySelector('.hf-c[data-date="2026-12-'+n+'"]');
                   return [document.body.classList.contains('cv-cal'), c.length, t(c[0]), t(d('01')), [...d('05').querySelectorAll('.hf-it')].map(e=>t(e)+(e.classList.contains('fix')?'_':'')), t(d('29').querySelector('.hf-it')), t(d('15').querySelector('.hf-it'))]; }""")
                 want('휴무표 글', got, [True, 35, '11/29 휴무출발 가 29~04(예비군)', '1 발인확인자 A: 가 B: 나', ['다 5~8_', '나 5~8'], '가 29~01', '희망 나 15~18'])
+                want('긴휴무 빨간 글씨', f.evaluate("()=>{ const s=kkState(), k=JSON.stringify(s.breaks); s.breaks.push({id:'j',sid:'나',dep:'2026-12-19',len:4,auto:true}); renderAll(); const a=[...document.querySelectorAll('.hf-it.join')].map(e=>e.innerText.replace(/\\s+/g,' ').trim()+getComputedStyle(e).color); s.breaks=JSON.parse(k); renderAll(); return a; }"), ['나 19~24rgb(184, 0, 0)'])
                 f.click('#hfOut')
                 f.wait_for_selector('#shPages img', timeout=10000)
                 want('A4 그림', f.evaluate("(async()=>{const i=document.querySelector('#shPages img');await i.decode();return [document.querySelectorAll('#shPages img').length,i.naturalWidth,i.naturalHeight]})()"), [1, 2246, 1588])
