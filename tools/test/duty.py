@@ -66,7 +66,10 @@ def main():
                     miss+=bad(); len+=s.breaks.filter(b=>b.len!==2&&b.len!==4).length; empty+=monthDates().filter(d=>!getChk(d,'A')||!getChk(d,'B')).length;
                     const g=s.breaks.find(b=>b.sid==='가'); bOffDays(g).forEach(d=>['A','B'].forEach(k=>{ const c=getChk(d,k); if(c&&c.sid==='나') setChk(d,k,{sid:s.staff.find(x=>x.id!=='나'&&canSlot(buildIndex(s.breaks),x.id,d,k)&&!['A','B'].some(q=>getChk(d,q).sid===x.id)).id,fixed:false}); }));
                     afterBreakChange(); refill+=bad(); }
-                  renderAll(); const T=ctText().split('\\n'), n=monthDates().length*2, sum=T.slice(2).reduce((t,l)=>t+Number(/총 (\\d+)개/.exec(l)[1]),0);
+                  /* 긴휴무 1번이면 끝 · 단일휴무는 2번 (반대쪽을 직접 넣어 둔 사람 · 긴휴무 뒤 단일 희망도) */
+                  s.breaks=[{id:'m1',sid:'나',dep:cur+'-03',len:4,auto:false},{id:'m2',sid:'라',dep:cur+'-05',len:2,auto:false}]; s.wishes=[{id:'q',sid:'나',dep:cur+'-19',len:2,pri:'',at:1}]; autoBreaks();
+                  len+=s.staff.filter(x=>x.id!=='나').filter(x=>{ const L=s.breaks.filter(b=>b.sid===x.id&&bMonth(b)===cur).map(b=>b.len).join(); return L!==(x.id!=='라'&&x.mode==='joined'?'4':'2,2'); }).length + (s.breaks.filter(b=>b.sid==='나').map(b=>b.len).join()==='4'?0:1) + (/긴휴무/.test(s.wishes[0].fail)?0:1);
+                  autoChecks(false); renderAll(); const T=ctText().split('\\n'), n=monthDates().length*2, sum=T.slice(2).reduce((t,l)=>t+Number(/총 (\\d+)개/.exec(l)[1]),0);
                   const old=normalize({staff:[{id:'x',name:'이대홍'},{id:'y',name:'정현철'}],settings:{splitLen:3,joinLen:5,splitCount:1,useJoin:false}});
                   return [miss,len,empty,refill,T[0],T.length,sum===n,wLenOpts('가').match(/>[^<]+</g).map(x=>x.slice(1,-1)).join(),[old.settings.splitLen,old.settings.splitCount,old.settings.joinLen,old.settings.joinCount,old.settings.useJoin].join(),old.covers.map(c=>c.off+c.by).join()]; }""")
                 want('규칙 · 꼭 설 사람 · 횟수', r, [0, 0, 0, 0, '[2월 발인확인자 횟수]', 14, True, '단일휴무 2일,긴휴무 4일', '2,2,4,1,true', 'xy'])
