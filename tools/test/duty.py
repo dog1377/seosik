@@ -68,8 +68,8 @@ def main():
                     afterBreakChange(); refill+=bad(); }
                   renderAll(); const T=ctText().split('\\n'), n=monthDates().length*2, sum=T.slice(2).reduce((t,l)=>t+Number(/총 (\\d+)개/.exec(l)[1]),0);
                   const old=normalize({staff:[{id:'x',name:'이대홍'},{id:'y',name:'정현철'}],settings:{splitLen:3,joinLen:5,splitCount:1,useJoin:false}});
-                  return [miss,len,empty,refill,T[0],T.length,sum===n,wLenOpts('가').match(/출발 → \\d일/g).join(),[old.settings.splitLen,old.settings.splitCount,old.settings.joinLen,old.settings.joinCount,old.settings.useJoin].join(),old.covers.map(c=>c.off+c.by).join()]; }""")
-                want('규칙 · 꼭 설 사람 · 횟수', r, [0, 0, 0, 0, '[2월 발인확인자 횟수]', 14, True, '출발 → 4일,출발 → 6일', '2,2,4,1,true', 'xy'])
+                  return [miss,len,empty,refill,T[0],T.length,sum===n,wLenOpts('가').match(/>[^<]+</g).map(x=>x.slice(1,-1)).join(),[old.settings.splitLen,old.settings.splitCount,old.settings.joinLen,old.settings.joinCount,old.settings.useJoin].join(),old.covers.map(c=>c.off+c.by).join()]; }""")
+                want('규칙 · 꼭 설 사람 · 횟수', r, [0, 0, 0, 0, '[2월 발인확인자 횟수]', 14, True, '단일휴무 2일,긴휴무 4일', '2,2,4,1,true', 'xy'])
             if errs:
                 bad.append(f'{who} 페이지 오류: {errs[:2]}')
             ctx.close()
