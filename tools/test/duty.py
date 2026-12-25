@@ -73,6 +73,35 @@ def main():
                   const old=normalize({staff:[{id:'x',name:'이대홍'},{id:'y',name:'정현철'}],settings:{splitLen:3,joinLen:5,splitCount:1,useJoin:false}});
                   return [miss,len,empty,refill,T[0],T.length,sum===n,wLenOpts('가').match(/>[^<]+</g).map(x=>x.slice(1,-1)).join(),[old.settings.splitLen,old.settings.splitCount,old.settings.joinLen,old.settings.joinCount,old.settings.useJoin].join(),old.covers.map(c=>c.off+c.by).join()]; }""")
                 want('규칙 · 꼭 설 사람 · 횟수', r, [0, 0, 0, 0, '[2월 발인확인자 횟수]', 14, True, '단일휴무 2일,긴휴무 4일', '2,2,4,1,true', 'xy'])
+                # 임의배정 (2026.12.25): 모두 규칙대로 배정 · 순위대로 · 「이대로 쓰기」 전에는 그대로 · 생략
+                r = f.evaluate("""()=>{ const s=kkState(); let bad=0, quota=0, empty=0, same=0, slow=0, n=0;
+                  const mk=(k)=>Array.from({length:k},(_,i)=>({id:'p'+i,name:'직원'+i,mode:i%4===3?'joined':'split',trainee:i===k-1,noCheck:false,region:'busan'}));
+                  for(const k of [9,13,17,20]) for(let z=0;z<3;z++){ s.staff=mk(k); s.pairs=[{a:'p0',b:'p1'}]; s.covers=[{id:'c',off:'p2',by:'p5'}]; s.checks={}; s.breaks=[]; s.wishes=[]; goMonth(['2027-01','2027-02','2027-03'][z]);
+                    s.breaks=[{id:'f',sid:'p4',dep:cur+'-11',len:2,auto:false}];
+                    s.wishes=Array.from({length:6},(_,i)=>({id:'w'+i,sid:'p'+i,dep:cur+'-'+(i<5?'11':'19'),len:i===3?4:2,pri:'',at:i}));
+                    const b0=JSON.stringify(s), t0=Date.now(); rnOpen(); const R=rnMake(); slow=Math.max(slow,Date.now()-t0); if(JSON.stringify(s)!==b0) same++;
+                    s.breaks=R.breaks; s.wishes=R.wishes; s.checks=R.checks; n++;
+                    const idx=buildIndex(s.breaks); s.breaks.filter(b=>b.auto).forEach(b=>{ const o=s.breaks.filter(x=>x!==b); if(wishBlock(b,o,buildIndex(o),staffById(b.sid))) bad++; });
+                    if(monthDates().some(d=>info(idx,d).off.length>3)) bad++;
+                    s.staff.forEach(x=>{ const L=s.breaks.filter(b=>b.sid===x.id).map(b=>b.len).sort().join(); if(x.trainee?L!=='':(L!=='2,2'&&L!=='4')) quota++; });
+                    empty+=R.empty+R.unplaced.length+computeWarnings().length; }
+                  /* 같은 날 희망 5명 · 하루 3명까지: 순위 3 · 1 · 4 → 그 셋이 들어감 */
+                  s.staff=mk(12); s.pairs=[]; s.covers=[]; s.breaks=[]; s.checks={}; s.wishes=[0,1,2,4,5].map(i=>({id:'w'+i,sid:'p'+i,dep:cur+'-11',len:2,pri:'',at:i})); goMonth('2027-01');
+                  s.wishes.forEach(w=>{ w.dep=cur+'-11'; }); rnOpen();
+                  const T=RN.groups.map(g=>g.ws.length+'/'+g.max).join(); ['w5','w1','w2'].forEach(rnTap); let ok=0; for(let i=0;i<4;i++){ const R=rnMake(); if(R.breaks.filter(b=>b.wishId).map(b=>b.wishId).sort().join()==='w1,w2,w5') ok++; }
+                  rnTap('w5'); const re=JSON.stringify(RN.rank); s.wishes[4].pri=1; s.wishes[0].pri=2; rnOpen(); const pre=JSON.stringify(RN.rank); rnClose();
+                  return [n,bad,quota,empty,same,T,ok,re,pre,slow<8000,slow]; }""")
+                print('  임의배정 가장 오래 걸린 시간(ms):', r.pop())
+                want('임의배정', r, [12, 0, 0, 0, 0, '5/3', 4, '{"w1":1,"w2":2}', '{"w0":2,"w5":1}', True])
+                f.evaluate("()=>{ const s=kkState(); s.wishes.forEach(w=>{ w.pri=''; }); renderAll(); }")
+                f.click('#autoAll')
+                for i in (4, 1, 0): f.click(f'#rnBody .rn-w >> nth={i}')
+                p.wait_for_timeout(200); p.screenshot(path=str(HERE / 'out' / 'duty-rn1.png'))
+                f.click('[data-rna=rank]'); f.wait_for_selector('[data-rna=use]', timeout=20000)
+                want('이대로 쓰기 전', f.evaluate('kkState().breaks.length'), 0)
+                p.screenshot(path=str(HERE / 'out' / 'duty-rn2.png'))
+                f.click('[data-rna=use]')
+                want('이대로 쓰기', f.evaluate("[kkState().breaks.filter(b=>b.wishId).map(b=>b.sid).sort().join(), new Set(kkState().breaks.map(b=>b.sid)).size, document.querySelector('#ctBg').classList.contains('show')]"), ['p0,p1,p5', 11, True])
             if errs:
                 bad.append(f'{who} 페이지 오류: {errs[:2]}')
             ctx.close()
