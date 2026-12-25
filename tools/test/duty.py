@@ -58,6 +58,18 @@ def main():
                 f.wait_for_selector('#shPages img', timeout=10000)
                 want('A4 그림', f.evaluate("(async()=>{const i=document.querySelector('#shPages img');await i.decode();return [document.querySelectorAll('#shPages img').length,i.naturalWidth,i.naturalHeight]})()"), [1, 2246, 1588])
                 f.click('#shClose')
+                # 규칙 2가지 고정 · 「가」 휴무 때 「나」 발인확인 최소 1번 · 카톡 문구 (2026.12.25)
+                r = f.evaluate("""()=>{ const s=kkState(); s.staff=[...'가나다라마바사아자차카타'].map((n,i)=>({id:n,name:n,mode:i%4===3?'joined':'split',trainee:false,noCheck:false,region:'busan'}));
+                  s.pairs=[]; s.wishes=[]; s.covers=[{id:'c',off:'가',by:'나'}]; let miss=0, len=0, empty=0, refill=0; const M=['2026-12','2027-01','2027-02'];
+                  for(let i=0;i<12;i++){ s.breaks=[]; s.checks={}; goMonth(M[i%3]); autoBreaks(); autoChecks(false);
+                    const bad=()=>s.breaks.filter(b=>b.sid==='가'&&bOffDays(b).some(d=>d.slice(0,7)===cur)).filter(b=>!coverMet(s.covers[0],b,coverAt)).length;
+                    miss+=bad(); len+=s.breaks.filter(b=>b.len!==2&&b.len!==4).length; empty+=monthDates().filter(d=>!getChk(d,'A')||!getChk(d,'B')).length;
+                    const g=s.breaks.find(b=>b.sid==='가'); bOffDays(g).forEach(d=>['A','B'].forEach(k=>{ const c=getChk(d,k); if(c&&c.sid==='나') setChk(d,k,{sid:s.staff.find(x=>x.id!=='나'&&canSlot(buildIndex(s.breaks),x.id,d,k)&&!['A','B'].some(q=>getChk(d,q).sid===x.id)).id,fixed:false}); }));
+                    afterBreakChange(); refill+=bad(); }
+                  renderAll(); const T=ctText().split('\\n'), n=monthDates().length*2, sum=T.slice(2).reduce((t,l)=>t+Number(/총 (\\d+)개/.exec(l)[1]),0);
+                  const old=normalize({staff:[{id:'x',name:'이대홍'},{id:'y',name:'정현철'}],settings:{splitLen:3,joinLen:5,splitCount:1,useJoin:false}});
+                  return [miss,len,empty,refill,T[0],T.length,sum===n,wLenOpts('가').match(/출발 → \\d일/g).join(),[old.settings.splitLen,old.settings.splitCount,old.settings.joinLen,old.settings.joinCount,old.settings.useJoin].join(),old.covers.map(c=>c.off+c.by).join()]; }""")
+                want('규칙 · 꼭 설 사람 · 횟수', r, [0, 0, 0, 0, '[2월 발인확인자 횟수]', 14, True, '출발 → 4일,출발 → 6일', '2,2,4,1,true', 'xy'])
             if errs:
                 bad.append(f'{who} 페이지 오류: {errs[:2]}')
             ctx.close()
