@@ -73,6 +73,15 @@ def main():
                   const old=normalize({staff:[{id:'x',name:'이대홍'},{id:'y',name:'정현철'}],settings:{splitLen:3,joinLen:5,splitCount:1,useJoin:false}});
                   return [miss,len,empty,refill,T[0],T.length,sum===n,wLenOpts('가').match(/>[^<]+</g).map(x=>x.slice(1,-1)).join(),[old.settings.splitLen,old.settings.splitCount,old.settings.joinLen,old.settings.joinCount,old.settings.useJoin].join(),old.covers.map(c=>c.off+c.by).join()]; }""")
                 want('규칙 · 꼭 설 사람 · 횟수', r, [0, 0, 0, 0, '[2월 발인확인자 횟수]', 14, True, '단일휴무 2일,긴휴무 4일', '2,2,4,1,true', 'xy'])
+                # 이대홍(가) 휴무마다 정현철(나) A: 이미 B 로 잡힌 자동 당직이 있어도 A 로 바뀜 · B 만 서면 경고 (2026.12.25)
+                r = f.evaluate("""()=>{ const s=kkState(); s.staff=[...'가나다라마바사아'].map(n=>({id:n,name:n,mode:'split',trainee:false,noCheck:false,region:'busan'})); s.pairs=[]; s.wishes=[]; s.covers=[{id:'c',off:'가',by:'나'}]; goMonth('2027-01');
+                  s.breaks=[{id:'x',sid:'가',dep:'2027-01-05',len:2,auto:false},{id:'y',sid:'가',dep:'2027-01-19',len:2,auto:false}]; let bad=0;
+                  for(let i=0;i<20;i++){ s.checks={}; ['06','07','20','21'].forEach(d=>{ s.checks['2027-01-'+d]={A:{sid:'다',fixed:false},B:{sid:'나',fixed:false}}; }); autoChecks(true);
+                    if(!['06','07'].some(d=>getChk('2027-01-'+d,'A').sid==='나')||!['20','21'].some(d=>getChk('2027-01-'+d,'A').sid==='나')) bad++;
+                    if(monthDates().some(d=>!getChk(d,'A')||!getChk(d,'B')||getChk(d,'A').sid===getChk(d,'B').sid)) bad++; }
+                  s.checks={'2027-01-06':{A:{sid:'다',fixed:true},B:{sid:'나',fixed:true}},'2027-01-07':{A:{sid:'다',fixed:true},B:{sid:'라',fixed:true}}};
+                  return [bad, computeWarnings().filter(w=>/나 발인확인 A가 없음/.test(w.t)).length]; }""")
+                want('이대홍 휴무 때 정현철 A', r, [0, 2])
                 # 임의배정 (2026.12.25): 모두 규칙대로 배정 · 순위대로 · 「이대로 쓰기」 전에는 그대로 · 생략
                 r = f.evaluate("""()=>{ const s=kkState(); let bad=0, quota=0, empty=0, same=0, slow=0, n=0;
                   const mk=(k)=>Array.from({length:k},(_,i)=>({id:'p'+i,name:'직원'+i,mode:i%4===3?'joined':'split',trainee:i===k-1,noCheck:false,region:'busan'}));
