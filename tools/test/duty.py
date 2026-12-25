@@ -93,7 +93,7 @@ def main():
                   return [n,bad,quota,empty,same,T,ok,re,pre,slow<8000,slow]; }""")
                 print('  임의배정 가장 오래 걸린 시간(ms):', r.pop())
                 want('임의배정', r, [12, 0, 0, 0, 0, '5/3', 4, '{"w1":1,"w2":2}', '{"w0":2,"w5":1}', True])
-                f.evaluate("()=>{ const s=kkState(); s.wishes.forEach(w=>{ w.pri=''; }); renderAll(); }")
+                f.evaluate("()=>{ const s=kkState(); s.wishes.forEach(w=>{ w.pri=''; }); s.wishes.push({id:'wt',sid:'p11',dep:cur+'-12',len:1,day:true,pri:'',at:9}); renderAll(); }")
                 f.click('#autoAll')
                 for i in (4, 1, 0): f.click(f'#rnBody .rn-w >> nth={i}')
                 p.wait_for_timeout(200); p.screenshot(path=str(HERE / 'out' / 'duty-rn1.png'))
@@ -101,7 +101,9 @@ def main():
                 want('이대로 쓰기 전', f.evaluate('kkState().breaks.length'), 0)
                 p.screenshot(path=str(HERE / 'out' / 'duty-rn2.png'))
                 f.click('[data-rna=use]')
-                want('이대로 쓰기', f.evaluate("[kkState().breaks.filter(b=>b.wishId).map(b=>b.sid).sort().join(), new Set(kkState().breaks.map(b=>b.sid)).size, document.querySelector('#ctBg').classList.contains('show')]"), ['p0,p1,p5', 11, True])
+                # 못 넣은 희망(수습 포함)은 다른 날로 들어가고 휴무표 · 근무표 · 목록에 희망으로 안 남음
+                want('희망 안 띄움', f.evaluate("[hfCells(true).flatMap?JSON.stringify(hfCells(true)).includes('\"pend\":true'):null, document.querySelectorAll('.hf-it.pend').length, kkState().wishes.filter(w=>!wishGranted(w)).length, kkState().wishes.filter(wishOpen).length, kkState().breaks.filter(b=>b.sid==='p11').length]"), [False, 0, 3, 0, 1])
+                want('이대로 쓰기', f.evaluate("[kkState().breaks.filter(b=>b.wishId).map(b=>b.sid).sort().join(), new Set(kkState().breaks.map(b=>b.sid)).size, document.querySelector('#ctBg').classList.contains('show')]"), ['p0,p1,p5', 12, True])
             if errs:
                 bad.append(f'{who} 페이지 오류: {errs[:2]}')
             ctx.close()
