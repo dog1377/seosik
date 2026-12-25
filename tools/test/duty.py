@@ -85,7 +85,7 @@ def main():
                 want('이대홍 휴무 때 정현철 A', r, [0, 2])
                 # 임의배정 (2026.12.25): 모두 규칙대로 배정 · 순위대로 · 「이대로 쓰기」 전에는 그대로 · 생략
                 r = f.evaluate("""()=>{ const s=kkState(); let bad=0, quota=0, empty=0, same=0, slow=0, n=0;
-                  const mk=(k)=>Array.from({length:k},(_,i)=>({id:'p'+i,name:'직원'+i,mode:i%4===3?'joined':'split',trainee:i===k-1,noCheck:false,region:'busan'}));
+                  const mk=(k)=>Array.from({length:k},(_,i)=>({id:'p'+i,name:'직원'+i,mode:i%4===3?'joined':'split',trainee:i===k-1,noCheck:false,region:[1,6,7].includes(i)?'ulsan':'busan'}));
                   for(const k of [9,13,17,20]) for(let z=0;z<3;z++){ s.staff=mk(k); s.pairs=[{a:'p0',b:'p1'}]; s.covers=[{id:'c',off:'p2',by:'p5'}]; s.checks={}; s.breaks=[]; s.wishes=[]; goMonth(['2027-01','2027-02','2027-03'][z]);
                     s.breaks=[{id:'f',sid:'p4',dep:cur+'-11',len:2,auto:false}];
                     s.wishes=Array.from({length:6},(_,i)=>({id:'w'+i,sid:'p'+i,dep:cur+'-'+(i<5?'11':'19'),len:i===3?4:2,pri:'',at:i}));
@@ -94,7 +94,8 @@ def main():
                     const idx=buildIndex(s.breaks); s.breaks.filter(b=>b.auto).forEach(b=>{ const o=s.breaks.filter(x=>x!==b); if(wishBlock(b,o,buildIndex(o),staffById(b.sid))) bad++; });
                     if(monthDates().some(d=>info(idx,d).off.length>3)) bad++;
                     s.staff.forEach(x=>{ const L=s.breaks.filter(b=>b.sid===x.id).map(b=>b.len).sort().join(); if(x.trainee?L!=='':(L!=='2,2'&&L!=='4')) quota++; });
-                    empty+=R.empty+R.unplaced.length+computeWarnings().length; const dp={}; s.breaks.forEach(b=>{ dp[b.dep]=(dp[b.dep]||0)+1; }); if(Object.values(dp).some(v=>v<2||v>3)) bad++; }
+                    empty+=R.empty+R.unplaced.length+computeWarnings().length; const dp={}; s.breaks.forEach(b=>{ dp[b.dep]=(dp[b.dep]||0)+1; }); if(Object.values(dp).some(v=>v<2||v>3)) bad++;
+                    const U=s.breaks.filter(b=>['p1','p6','p7'].includes(b.sid)); U.forEach((a,i)=>U.slice(i+1).forEach(b=>{ if(a.sid!==b.sid){ const o=new Set(bOffDays(a)); if(bOffDays(b).some(d=>o.has(d))) bad++; } })); }
                   /* 같은 날 희망 5명 · 하루 3명까지: 순위 3 · 1 · 4 → 그 셋이 들어감 */
                   s.staff=mk(12); s.pairs=[]; s.covers=[]; s.breaks=[]; s.checks={}; s.wishes=[0,1,2,4,5].map(i=>({id:'w'+i,sid:'p'+i,dep:cur+'-11',len:2,pri:'',at:i})); goMonth('2027-01');
                   s.wishes.forEach(w=>{ w.dep=cur+'-11'; }); rnOpen();
@@ -105,6 +106,13 @@ def main():
                 r2 = f.evaluate("""()=>{ const s=kkState(), k0=JSON.stringify(s); let ok=0; s.staff=[0,1,2,3,4,5,6,7,8,9].map(i=>({id:'p'+i,name:'직원'+i,mode:'split',trainee:false,noCheck:false,region:'busan'})); s.pairs=[]; s.covers=[]; s.checks={}; goMonth('2027-01');
                   s.breaks=[{id:'f',sid:'p9',dep:'2027-01-05',len:2,auto:false}]; s.wishes=[0,1,2,3,4].map(i=>({id:'w'+i,sid:'p'+i,dep:'2027-01-13',len:2,pri:i+1,at:i})).concat([{id:'w9',sid:'p8',dep:'2027-01-23',len:2,pri:'',at:9}]);
                   for(let i=0;i<10;i++){ rnOpen(); const R=rnMake(), n=d=>R.breaks.filter(b=>b.dep==='2027-01-'+d).length; if(!R.lonely.length && n('13')===3 && n('05')>1 && n('23')>1 && ['p3','p4'].every(p=>R.breaks.some(b=>b.sid===p&&['2027-01-05','2027-01-23'].includes(b.dep)))) ok++; } rnClose(); Object.assign(s,JSON.parse(k0)); renderAll(); return ok; }""")
+                # 울산 직원끼리: 같은 날 희망 → 순위 앞사람만 · 겹치게 직접 넣으면 경고 · 부산 직원은 상관없음
+                r3 = f.evaluate("""()=>{ const s=kkState(), k0=JSON.stringify(s), out=[]; s.staff=[0,1,2,3,4,5,6,7,8,9].map(i=>({id:'p'+i,name:'직원'+i,mode:'split',trainee:false,noCheck:false,region:i<3?'ulsan':'busan'})); s.pairs=[]; s.covers=[]; s.checks={}; s.breaks=[]; goMonth('2027-01');
+                  s.wishes=[0,1,5].map(i=>({id:'w'+i,sid:'p'+i,dep:'2027-01-13',len:2,pri:i===1?1:i===0?2:'',at:i})); let ok=0, tight=0;
+                  for(let i=0;i<10;i++){ rnOpen(); const R=rnMake(), g=R.breaks.filter(b=>b.wishId).map(b=>b.sid).sort().join(); if(g==='p1,p5' && /울산 직원끼리/.test(R.wishes[0].fail) && !R.unplaced.length && !R.lonely.length) ok++; tight+=R.breaks.reduce((a,b)=>{ const u=s.breaks; return a+ulsanTight(b,R.breaks); },0)/2; }
+                  rnClose(); s.wishes=[]; s.breaks=[{id:'a',sid:'p0',dep:'2027-01-05',len:2},{id:'b',sid:'p1',dep:'2027-01-05',len:2},{id:'c',sid:'p5',dep:'2027-01-05',len:2}];
+                  const w=computeWarnings().filter(x=>/울산 직원끼리/.test(x.t)).length; Object.assign(s,JSON.parse(k0)); renderAll(); return [ok,w,tight]; }""")
+                print('  울산 복귀 전날 저녁 겹침(10번 합계):', r3.pop()); want('울산 직원끼리', r3, [10, 1])
                 print('  임의배정 가장 오래 걸린 시간(ms):', r.pop())
                 want('밀린 희망 끼우기', r2, 10)
                 want('임의배정', r, [12, 0, 0, 0, 0, '5/3', 4, '{"w1":1,"w2":2}', '{"w0":2,"w5":1}', True])
