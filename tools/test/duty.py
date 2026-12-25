@@ -93,14 +93,19 @@ def main():
                     const idx=buildIndex(s.breaks); s.breaks.filter(b=>b.auto).forEach(b=>{ const o=s.breaks.filter(x=>x!==b); if(wishBlock(b,o,buildIndex(o),staffById(b.sid))) bad++; });
                     if(monthDates().some(d=>info(idx,d).off.length>3)) bad++;
                     s.staff.forEach(x=>{ const L=s.breaks.filter(b=>b.sid===x.id).map(b=>b.len).sort().join(); if(x.trainee?L!=='':(L!=='2,2'&&L!=='4')) quota++; });
-                    empty+=R.empty+R.unplaced.length+computeWarnings().length; }
+                    empty+=R.empty+R.unplaced.length+computeWarnings().length; const dp={}; s.breaks.forEach(b=>{ dp[b.dep]=(dp[b.dep]||0)+1; }); if(Object.values(dp).some(v=>v<2||v>3)) bad++; }
                   /* 같은 날 희망 5명 · 하루 3명까지: 순위 3 · 1 · 4 → 그 셋이 들어감 */
                   s.staff=mk(12); s.pairs=[]; s.covers=[]; s.breaks=[]; s.checks={}; s.wishes=[0,1,2,4,5].map(i=>({id:'w'+i,sid:'p'+i,dep:cur+'-11',len:2,pri:'',at:i})); goMonth('2027-01');
                   s.wishes.forEach(w=>{ w.dep=cur+'-11'; }); rnOpen();
                   const T=RN.groups.map(g=>g.ws.length+'/'+g.max).join(); ['w5','w1','w2'].forEach(rnTap); let ok=0; for(let i=0;i<4;i++){ const R=rnMake(); if(R.breaks.filter(b=>b.wishId).map(b=>b.wishId).sort().join()==='w1,w2,w5') ok++; }
                   rnTap('w5'); const re=JSON.stringify(RN.rank); s.wishes[4].pri=1; s.wishes[0].pri=2; rnOpen(); const pre=JSON.stringify(RN.rank); rnClose();
                   return [n,bad,quota,empty,same,T,ok,re,pre,slow<8000,slow]; }""")
+                # 순위 밀린 희망 → 한 명만 가는 날(직접 넣은 5일 · 희망 23일)에 끼움
+                r2 = f.evaluate("""()=>{ const s=kkState(), k0=JSON.stringify(s); let ok=0; s.staff=[0,1,2,3,4,5,6,7,8,9].map(i=>({id:'p'+i,name:'직원'+i,mode:'split',trainee:false,noCheck:false,region:'busan'})); s.pairs=[]; s.covers=[]; s.checks={}; goMonth('2027-01');
+                  s.breaks=[{id:'f',sid:'p9',dep:'2027-01-05',len:2,auto:false}]; s.wishes=[0,1,2,3,4].map(i=>({id:'w'+i,sid:'p'+i,dep:'2027-01-13',len:2,pri:i+1,at:i})).concat([{id:'w9',sid:'p8',dep:'2027-01-23',len:2,pri:'',at:9}]);
+                  for(let i=0;i<10;i++){ rnOpen(); const R=rnMake(), n=d=>R.breaks.filter(b=>b.dep==='2027-01-'+d).length; if(!R.lonely.length && n('13')===3 && n('05')>1 && n('23')>1 && ['p3','p4'].every(p=>R.breaks.some(b=>b.sid===p&&['2027-01-05','2027-01-23'].includes(b.dep)))) ok++; } rnClose(); Object.assign(s,JSON.parse(k0)); renderAll(); return ok; }""")
                 print('  임의배정 가장 오래 걸린 시간(ms):', r.pop())
+                want('밀린 희망 끼우기', r2, 10)
                 want('임의배정', r, [12, 0, 0, 0, 0, '5/3', 4, '{"w1":1,"w2":2}', '{"w0":2,"w5":1}', True])
                 f.evaluate("()=>{ const s=kkState(); s.wishes.forEach(w=>{ w.pri=''; }); s.wishes.push({id:'wt',sid:'p11',dep:cur+'-12',len:1,day:true,pri:'',at:9}); renderAll(); }")
                 f.click('#autoAll')
