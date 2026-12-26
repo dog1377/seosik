@@ -33,7 +33,7 @@
 
   function hold() { return !!window.DW_HOLD || r.classList.contains('dw-gated'); }
   function pcIdle() {   /* PC 는 10분 동안 안 만지면 leader-gate.html 이 로그아웃 → 그쪽에 맡김 */
-    try { return !!window.dwMobile && !window.dwMobile() && Date.now() - (Number(lsGet('dw-last-act')) || 0) >= AWAY; } catch (e) { return false; }
+    try { return !!window.dwStay && !window.dwStay() && Date.now() - (Number(lsGet('dw-last-act')) || 0) >= AWAY; } catch (e) { return false; }
   }
   function canLoad() { return navigator.onLine !== false || !!(navigator.serviceWorker && navigator.serviceWorker.controller); }
   function wait(ms, v) { return new Promise(function (res) { setTimeout(function () { res(v); }, ms); }); }

@@ -16,7 +16,7 @@
 <!-- 대표자 전용 행사관리 (2026.12.20, 디자인 2안 「검정 · 노랑」 — 캔바 템플릿 Yellow and Black Modern Finance). 데이터는 서버 함수(dw_ceo_*)로만 받음 — 대표 계정(dw_ceo)이 아니면 서버가 거절.
      직원 기록 · 이 기기 저장값은 쓰지 않음(받은 집계는 화면 메모리에만). 로그인은 DW장례업무와 같은 세션(dw-sb-auth). -->
 <script>
-window.__APP_VERSION__ = "2026.12.25-12";
+window.__APP_VERSION__ = "2026.12.26-1";
 (function () {
   var r = document.documentElement;
   try { var m = localStorage.getItem('dw-theme'); if (m === 'dark' || m === 'light') r.setAttribute('data-theme', m); } catch (e) {}
@@ -1120,7 +1120,8 @@ table.tb{width:100%;border-collapse:collapse;font-size:14.5px}
   function loadKeys() { return rpc('dw_ceo_api_keys').then(function (d) { S.keys = (d && d.ok && d.keys) || []; if (S.tab === 'set') render(); }).catch(function () { S.keys = []; if (S.tab === 'set') render(); }); }
   /* PC 10분 자동 로그아웃과 같게: 오래 안 썼으면 DW장례업무로 (그쪽이 로그아웃) · 쓰는 동안은 마지막으로 만진 시각을 적음 */
   function mobile() { try { var ua = navigator.userAgent || ''; return /Android|iPhone|iPad|iPod|Mobi/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) || matchMedia('(hover: none) and (pointer: coarse)').matches; } catch (e) { return false; } }
-  function idle() { if (mobile()) return false; var t = 0; try { t = Number(localStorage.getItem(IK)) || 0; } catch (e) {} return t && Date.now() - t >= IDLE; }
+  function idle() { var a = null; try { a = localStorage.getItem('dw-auto-login'); } catch (e) {} if (a === '1' || (a !== '0' && mobile())) return false;   /* 자동로그인 (2026.12.26) */
+    var t = 0; try { t = Number(localStorage.getItem(IK)) || 0; } catch (e) {} return t && Date.now() - t >= IDLE; }
   var lastW = 0;
   ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(function (ev) { document.addEventListener(ev, function () { var n = Date.now(); if (n - lastW < 15000) return; lastW = n; try { localStorage.setItem(IK, String(n)); } catch (e) {} }, { capture: true, passive: true }); });
   setInterval(function () { if (idle()) location.replace('./'); }, 30000);

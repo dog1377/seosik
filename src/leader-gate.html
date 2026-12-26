@@ -44,8 +44,10 @@
   /* 공용 컴퓨터 (2026.11.25 사용자: 「장례식장 공용 컴퓨터로 로그인하는 경우가 많은데, 기본적으로 아이디나 비밀번호가 인터넷(브라우저)에 저장 안 되게」)
      - 비밀번호 칸: 마우스로 쓰는 컴퓨터(크롬 · 엣지 · 웨일 · 사파리)는 글자 칸 + 가림(.pw-mask, -webkit-text-security) → 브라우저가 비밀번호 칸으로 알아보지 못해 「비밀번호를 저장할까요?」를 안 띄우고 자동 채움도 안 함.
        휴대폰(손가락) · 가림을 모르는 브라우저는 비밀번호 칸 그대로 + 자동 완성 끔.
-     - 아이디: 브라우저 자동 완성 끔. 「이 기기에 아이디 기억」을 켠 기기만 다음에 아이디를 채워 둠(기본 꺼짐, LKEEP). 예전에 기억해 둔 아이디(LIDK)는 켜지 않으면 안 씀 · 다음 로그인 때 지움 */
-  var LKEEP = 'dw-lid-keep';
+     - 아이디: 브라우저 자동 완성 끔. 「이메일 저장」을 켠 기기만 다음에 아이디를 채워 둠(기본 꺼짐, LKEEP). 예전에 기억해 둔 아이디(LIDK)는 켜지 않으면 안 씀 · 다음 로그인 때 지움 */
+  var LKEEP = 'dw-lid-keep', AUTOK = 'dw-auto-login';   /* 이메일 저장 · 자동로그인 (2026.12.26) */
+  /* 자동로그인 처음 표시: 휴대폰 · 태블릿은 켜짐(끄고 로그인했으면 꺼짐), PC 는 공용 컴퓨터일 수 있어 늘 꺼짐에서 시작 */
+  function autoOn() { if (!window.dwMobile || !window.dwMobile()) return false; try { return localStorage.getItem(AUTOK) !== '0'; } catch (e) { return true; } }
   function idKeep() { try { return localStorage.getItem(LKEEP) === '1'; } catch (e) { return false; } }
   function noSave(el) {
     if (!el) return;
@@ -86,7 +88,8 @@
       + '<input id="gtId" type="text" inputmode="email" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="이메일 입력" aria-label="이메일">'
       + '<input id="gtPw" type="password" autocomplete="' + (join ? 'new-password' : 'current-password') + '" placeholder="비밀번호 입력" aria-label="비밀번호">'
       + (join ? '<input id="gtPw2" type="password" autocomplete="new-password" placeholder="비밀번호 확인" aria-label="비밀번호 확인"><input id="gtName" autocomplete="name" placeholder="이름 입력" aria-label="이름">' : '')
-      + (join ? '' : '<label class="gt-keep"><input type="checkbox" id="gtKeep"' + (keep ? ' checked' : '') + '>이 기기에 아이디 기억</label>')
+      + (join ? '' : '<div class="gt-keeps"><label class="gt-keep"><input type="checkbox" id="gtKeep"' + (keep ? ' checked' : '') + '>이메일 저장</label>'
+        + '<label class="gt-keep"><input type="checkbox" id="gtAuto"' + (autoOn() ? ' checked' : '') + '>자동로그인</label></div>')
       + '<button type="submit" id="gtGo">' + (join ? '가입하기' : '로그인') + '</button>'
       + '<p class="gt-err" id="gtErr" role="alert"></p>'
       + '<button type="button" class="gt-link" id="gtSwap">' + (join ? '로그인으로 돌아가기' : '회원가입') + '</button></form>';
@@ -106,6 +109,7 @@
         .then(function (r) {
           if (r.error) { err.textContent = authMsg(r.error, false); return; }
           try { var kp = box.querySelector('#gtKeep'); if (kp && kp.checked) { localStorage.setItem(LIDK, id); localStorage.setItem(LKEEP, '1'); } else { localStorage.removeItem(LIDK); localStorage.removeItem(LKEEP); } } catch (e) {}
+          try { var au = box.querySelector('#gtAuto'); localStorage.setItem(AUTOK, au && au.checked ? '1' : '0'); } catch (e) {}
           signedIn(r.data && r.data.user, false);
         })
         .catch(function () { err.textContent = navigator.onLine === false ? '인터넷에 연결한 뒤 로그인해 주십시오.' : '로그인하지 못했습니다. 인터넷을 확인해 주십시오.'; })
@@ -145,6 +149,7 @@
       .then(function (r) {
         if (r.error) { err.textContent = authMsg(r.error, true); return; }
         if (!r.data || !r.data.session) { gate('login'); var e2 = box.querySelector('#gtErr'); if (e2) e2.textContent = '가입은 됐는데 「이메일 확인」이 켜져 있어서 아직 로그인이 안 됩니다. 관리자에게 말씀해 주십시오.'; return; }
+        try { localStorage.removeItem(AUTOK); } catch (e) {}   /* 가입: 앞사람이 고른 자동로그인을 이어받지 않음 */
         signedIn(r.data.user, true);   /* 가입: 아이디를 기억하지 않음 (공용 컴퓨터, 2026.11.25) */
       })
       .catch(function () { err.textContent = '가입하지 못했습니다. 인터넷을 확인해 주십시오.'; })
@@ -489,13 +494,13 @@
       if (st === 401 || st === 403) { setLeader(null); gate('login', s.user); }   /* 로그인이 풀림(비밀번호 바뀜 등) → 다시 로그인 */
     }).catch(function () { /* 인터넷 안 됨 → 지금 상태 그대로 */ });
   }
-  /* ---------- 10분 동안 안 쓰면 자동 로그아웃 (2026.10.28-20, 2026.10.29 부터 PC 만 — 휴대폰 · 태블릿은 로그인 유지 window.dwMobile) ----------
+  /* ---------- 10분 동안 안 쓰면 자동 로그아웃 (2026.10.28-20, 2026.12.26 부터 「자동로그인」을 끈 기기만 — window.dwStay) ----------
      누르기 · 글쇠 · 손가락 · 휠을 「쓴 것」으로 봄(휴무 화면 iframe 안도). 마지막으로 쓴 시각은 이 기기 모든 창이 같이 씀(dw-last-act).
      30초마다 · 화면으로 돌아올 때 확인. 앱을 닫았다가 10분 지나서 열면 leader-gate-head.html 이 알아채고 여기서 로그인 화면으로. */
   var lastW = 0;
   function stamp() { var n = Date.now(); if (n - lastW < 15000) return; lastW = n; try { if (acct.user()) localStorage.setItem(IK, String(n)); } catch (e) {} }
   function idleCheck() {
-    if (outBusy || window.DW_HOLD || !acct.user() || root.classList.contains('dw-gated') || (window.dwMobile && window.dwMobile())) return;
+    if (outBusy || window.DW_HOLD || !acct.user() || root.classList.contains('dw-gated') || (window.dwStay && window.dwStay())) return;
     var t = 0; try { t = Number(localStorage.getItem(IK)) || 0; } catch (e) {}
     if (!t) { lastW = 0; stamp(); return; }
     if (Date.now() - t >= IDLE) acct.logout('idle');
